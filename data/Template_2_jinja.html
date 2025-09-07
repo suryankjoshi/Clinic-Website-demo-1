@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prescription</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  html, body { margin: 0; padding: 0; }
+  .page {
+    width: 210mm; min-height: 297mm;
+    margin: 0 auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+  }
+  .abs-layer { position: relative; }
+  .flow { padding: 0 6mm 0 6mm; font-family: Calibri, sans-serif; font-size: 14pt; }
+  .flow h2 { font-size: 16pt; margin: 10pt 0 6pt; }
+  .flow .bul { margin: 2pt 0; }
+  table.meds { width: 100%; border-collapse: collapse; margin-top: 6pt; page-break-inside: avoid; }
+  table.meds th, table.meds td { border: 1px solid #000; padding: 6pt; text-align: left; word-break: break-word; }
+  table.meds colgroup col.col-drug        { width: 28%; }
+  table.meds colgroup col.col-dose        { width: 18%; }
+  table.meds colgroup col.col-frequency   { width: 18%; }
+  table.meds colgroup col.col-duration    { width: 18%; }
+  table.meds colgroup col.col-instructions{ width: 18%; }
+  .push-bottom { flex: 1 1 auto; }
+  .end-table-wrap { page-break-inside: avoid; }
+  table.end { width: 100%; border-collapse: collapse; }
+  table.end td, table.end th { border: 1px solid #000; padding: 6pt; }
+</style>
+</head>
+<body>
+<div class="page">
+<div class="abs-layer">
+﻿<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta http-equiv="Content-Style-Type" content="text/css" />
+	<meta name="generator" content="PDF Focus .Net 7.8.1.29" />
+	<title>Untitled document</title>
+<style>
+.ssdpage {position:relative; border:solid 1pt black; margin:10pt auto 10pt auto; overflow:hidden;}
+.ssddiv {position:absolute; }
+.ssdspan {position:absolute; white-space:pre;}
+.ssdimg {position:absolute;}
+.ssdsvg {position:absolute;}
+.cs1 { font:20pt 'Calibri'; color:#000000; font-weight:bold;}
+.cs2 { font:12pt 'Calibri'; color:#000000; font-weight:bold;}
+.cs3 { font:16pt 'Calibri'; color:#000000; font-weight:bold;}
+</style>
+</head>
+<body>
+	<div class="ssdpage" style="width:595.3pt; height:841.9pt;">
+		<div class="ssddiv" style="left:36pt; top:35.25pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="6" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-36.0000019073486,-35.2800006866455)"><path d=" M36.7200012207031,39 L36.7200012207031,36" stroke-width="1.43999862670898" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:35.25pt; top:36pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="6" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-35.2799987792969,-36.0000305175781)"><path d=" M36,36.7200317382813 L38.8800010681152,36.7200317382813" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:38.15pt; top:37.75pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="3" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-38.1599998474121,-37.7999725341797)"><path d=" M38.5200004577637,39 L38.5200004577637,38.1599731445313" stroke-width="0.720001220703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:37.8pt; top:38.15pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-37.8000450134277,-38.1601257324219)"><path d=" M38.1599998474121,38.5200805664063 L38.8800010681152,38.5200805664063" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:38.15pt; top:36pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="405" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-38.1599998474121,-36.0000305175781)"><path d=" M38.8800010681152,36.7200317382813 L340.510005950928,36.7200317382813" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:38.5pt; top:38.15pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="404" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-38.5200462341309,-38.1601257324219)"><path d=" M38.8800010681152,38.5200805664063 L340.510005950928,38.5200805664063" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:339.75pt; top:36pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="6" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-339.790008544922,-36.0000305175781)"><path d=" M340.510009765625,36.7200317382813 L343.390014648438,36.7200317382813" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:340.15pt; top:38.15pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="5" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-340.150054931641,-38.1601257324219)"><path d=" M340.510009765625,38.5200805664063 L343.390014648438,38.5200805664063" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:342.65pt; top:36pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="286" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-342.670013427734,-36.0000305175781)"><path d=" M343.390014648438,36.7200317382813 L556.409973144531,36.7200317382813" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:343pt; top:38.15pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="285" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-343.030059814453,-38.1601257324219)"><path d=" M343.390014648438,38.5200805664063 L556.409973144531,38.5200805664063" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:557.85pt; top:35.25pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="6" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-557.859954833984,-35.2799987792969)"><path d=" M558.579956054688,39 L558.579956054688,36" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:555.65pt; top:36pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="6" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-555.699981689453,-36.0000305175781)"><path d=" M556.419982910156,36.7200317382813 L559.299987792969,36.7200317382813" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:556.4pt; top:37.8pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="3" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-556.419952392578,-37.8000183105469)"><path d=" M556.779907226563,39 L556.779907226563,38.1599731445313" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:556.4pt; top:37.8pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-556.419952392578,-37.8001403808594)"><path d=" M556.779907226563,38.8800048828125 L556.779907226563,38.1600952148438" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:38.15pt; top:38.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="34" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-38.1599998474121,-38.6399993896484)"><path d=" M38.5200004577637,63.3599853515625 L38.5200004577637,39" stroke-width="0.720001220703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:36pt; top:38.25pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="35" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-36.0000019073486,-38.2800006866455)"><path d=" M36.7200012207031,63.3599853515625 L36.7200012207031,39" stroke-width="1.43999862670898" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:557.85pt; top:38.25pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="35" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-557.859954833984,-38.2799987792969)"><path d=" M558.579956054688,63.3599853515625 L558.579956054688,39" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:556.4pt; top:38.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="34" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-556.419952392578,-38.6400451660156)"><path d=" M556.779907226563,63.3599853515625 L556.779907226563,39" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:38.15pt; top:62.95pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-38.1599998474121,-62.9999847412109)"><path d=" M38.5200004577637,78.1199951171875 L38.5200004577637,63.3599853515625" stroke-width="0.720001220703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:36pt; top:62.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="22" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-36.0000019073486,-62.639986038208)"><path d=" M36.7200012207031,78.1199951171875 L36.7200012207031,63.3599853515625" stroke-width="1.43999862670898" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:557.85pt; top:62.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="22" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-557.859954833984,-62.6399841308594)"><path d=" M558.579956054688,78.1199951171875 L558.579956054688,63.3599853515625" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:556.4pt; top:63pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-556.419952392578,-63.0000305175781)"><path d=" M556.779907226563,78.1199951171875 L556.779907226563,63.3599853515625" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:38.15pt; top:77.75pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-38.1599998474121,-77.7559661865234)"><path d=" M38.5200004577637,92.7799682617188 L38.5200004577637,78.115966796875" stroke-width="0.720001220703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:36pt; top:77.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="22" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-36.0000019073486,-77.3959674835205)"><path d=" M36.7200012207031,92.7799682617188 L36.7200012207031,78.115966796875" stroke-width="1.43999862670898" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:557.85pt; top:77.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="22" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-557.859954833984,-77.3959655761719)"><path d=" M558.579956054688,92.7799682617188 L558.579956054688,78.115966796875" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:556.4pt; top:77.75pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-556.419952392578,-77.7560119628906)"><path d=" M556.779907226563,92.7799682617188 L556.779907226563,78.115966796875" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:42.8pt; top:38.5pt;"><span class="ssdspan cs1" style="left:0pt">CHETANA CHILDREN CLINIC</span></div>
+		<div class="ssddiv" style="left:42.8pt; top:63.05pt;"><span class="ssdspan cs2" style="left:0pt">Haliyal Naka</span></div>
+		<div class="ssddiv" style="left:42.8pt; top:77.7pt;"><span class="ssdspan cs2" style="left:0pt">Narayanpur Road</span></div>
+		<div class="ssddiv" style="left:42.8pt; top:92.3pt;"><span class="ssdspan cs2" style="left:0pt">DHARWAD</span></div>
+		<div class="ssddiv" style="left:345.9pt; top:38.5pt;"><span class="ssdspan cs1" style="left:0pt">Dr. RAVINDRA JOSHI</span></div>
+		<div class="ssddiv" style="left:345.9pt; top:63.05pt;"><span class="ssdspan cs2" style="left:0pt">M.B.B.S., DCH(Bom.), M.D., D.N.B.(PAED)</span></div>
+		<div class="ssddiv" style="left:345.9pt; top:77.75pt;"><span class="ssdspan cs2" style="left:0pt">Consulting Paediatrician &amp; Neonatologist</span></div>
+		<div class="ssddiv" style="left:345.9pt; top:92.45pt;"><span class="ssdspan cs2" style="left:0pt">Reg. No.: 24612 (KMC)</span></div>
+		<div class="ssddiv" style="left:38.15pt; top:92.4pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-38.1599998474121,-92.4199676513672)"><path d=" M38.5200004577637,107.539978027344 L38.5200004577637,92.7799682617188" stroke-width="0.720001220703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:36pt; top:92.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="22" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-36.0000019073486,-92.0599689483643)"><path d=" M36.7200012207031,107.539978027344 L36.7200012207031,92.7799682617188" stroke-width="1.43999862670898" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:36pt; top:106.8pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="6" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-36.0000019073486,-106.819978713989)"><path d=" M36.7200012207031,110.419982910156 L36.7200012207031,107.539978027344" stroke-width="1.43999862670898" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:35.25pt; top:108.95pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="6" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-35.2799987792969,-108.980010986328)"><path d=" M36,109.700012207031 L38.8800010681152,109.700012207031" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:37.8pt; top:107.5pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-37.8000144958496,-107.540100097656)"><path d=" M38.1599998474121,107.900085449219 L38.8800010681152,107.900085449219" stroke-width="0.719970703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:37.8pt; top:107.5pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-37.8000144958496,-107.540100097656)"><path d=" M38.1599998474121,107.900085449219 L38.8800010681152,107.900085449219" stroke-width="0.719970703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:38.15pt; top:108.95pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="405" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-38.1599998474121,-108.980010986328)"><path d=" M38.8800010681152,109.700012207031 L340.510005950928,109.700012207031" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:38.5pt; top:107.5pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="404" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-38.5200157165527,-107.540100097656)"><path d=" M38.8800010681152,107.900085449219 L340.510005950928,107.900085449219" stroke-width="0.719970703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:339.4pt; top:107.5pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="5" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-339.430023193359,-107.540100097656)"><path d=" M339.790008544922,107.900085449219 L342.670013427734,107.900085449219" stroke-width="0.719970703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:339.05pt; top:108.95pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="6" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-339.070007324219,-108.980010986328)"><path d=" M339.790008544922,109.700012207031 L342.670013427734,109.700012207031" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:341.95pt; top:108.95pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="287" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-341.950012207031,-108.980010986328)"><path d=" M342.670013427734,109.700012207031 L556.409973144531,109.700012207031" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:342.3pt; top:107.5pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="286" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-342.310028076172,-107.540100097656)"><path d=" M342.670013427734,107.900085449219 L556.409973144531,107.900085449219" stroke-width="0.719970703125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:557.85pt; top:92.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="22" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-557.859954833984,-92.0599670410156)"><path d=" M558.579956054688,107.539978027344 L558.579956054688,92.7799682617188" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:556.4pt; top:92.4pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-556.419952392578,-92.4200134277344)"><path d=" M556.779907226563,107.539978027344 L556.779907226563,92.7799682617188" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:557.85pt; top:106.8pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="6" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-557.859954833984,-106.819976806641)"><path d=" M558.579956054688,110.419982910156 L558.579956054688,107.539978027344" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:555.65pt; top:108.95pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="6" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-555.699981689453,-108.980010986328)"><path d=" M556.419982910156,109.700012207031 L559.299987792969,109.700012207031" stroke-width="1.44000244140625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:556.4pt; top:107.15pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-556.419952392578,-107.180145263672)"><path d=" M556.779907226563,108.260070800781 L556.779907226563,107.540100097656" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:556.4pt; top:107.15pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-556.419952392578,-107.180145263672)"><path d=" M556.779907226563,108.260070800781 L556.779907226563,107.540100097656" stroke-width="0.71990966796875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:41.15pt; top:173.8pt;"><span class="ssdspan cs3" style="left:0pt">Weight:</span></div>
+		<div class="ssddiv" style="left:247.85pt; top:173.8pt;"><span class="ssdspan cs3" style="left:0pt">Sex:</span></div>
+		<div class="ssddiv" style="left:41.15pt; top:208.5pt;"><span class="ssdspan cs3" style="left:0pt">Height:</span></div>
+		<div class="ssddiv" style="left:247.85pt; top:208.5pt;"><span class="ssdspan cs3" style="left:0pt">Head Circum:</span></div>
+		<div class="ssddiv" style="left:41.15pt; top:139.25pt;"><span class="ssdspan cs3" style="left:0pt">Name:</span></div>
+		<div class="ssddiv" style="left:247.8pt; top:139.25pt;"><span class="ssdspan cs3" style="left:0pt">Age:</span><span class="ssdspan cs3" style="left:145.2pt">Visit Date:</span></div>
+		<div class="ssddiv" style="left:34.3pt; top:135.1pt" >
+			
+
+		</body>
+		</html>
+		</div> <!-- /.abs-layer -->
+
+		<div class="flow">
+
+		<h2>Symptoms &amp; Examination Findings</h2>
+		{% if symptoms %}
+		{% for s in symptoms %}
+			<div class="bul">&#8226; <b>{{ s.name }}</b> : {{ s.notes }}</div>
+		{% endfor %}
+		{% if symptom_general %}<div class="bul">{{ symptom_general }}</div>{% endif %}
+		{% endif %}
+		{% if examination_findings %}
+		{% for e in examination_findings %}
+			<div class="bul">&#8226; <b>{{ e.name }}</b> : {{ e.notes }}</div>
+		{% endfor %}
+		{% if exam_general %}<div class="bul">{{ exam_general }}</div>{% endif %}
+		{% endif %}
+
+		<h2>Investigations Advised</h2>
+		{% if investigations_advised %}
+		{% for i in investigations_advised %}
+			<div class="bul">&#8226; <b>{{ i.name }}</b> : {{ i.notes }}</div>
+		{% endfor %}
+		{% if investigation_general %}<div class="bul">{{ investigation_general }}</div>{% endif %}
+		{% endif %}
+
+		<h2>Medications</h2>
+		<table class="meds">
+		<colgroup>
+			<col class="col-drug"><col class="col-dose"><col class="col-frequency"><col class="col-duration"><col class="col-instructions">
+		</colgroup>
+		<thead>
+			<tr>
+			<th>Drug</th>
+			<th>Dose</th>
+			<th>Frequency</th>
+			<th>Duration</th>
+			<th>Instructions</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for m in meds %}
+			<tr>
+			<td>{{ m.brand }}</td>
+			<td>{{ m.dose_unit }}</td>
+			<td>{{ m.frequency }}</td>
+			<td>{{ m.duration }}</td>
+			<td>{{ m.instructions }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+		</table>
+
+		<h2>Advice</h2>
+		<div>{{ advice }}</div>
+
+		<div class="push-bottom"></div>
+
+		<div class="end-table-wrap">
+		<table class="end">
+			<tr><td><b>General Notes</b></td></tr>
+			<tr><td>{{ general_notes }}</td></tr>
+		</table>
+		</div>
+
+		</div> <!-- /.flow -->
+		</div> <!-- /.page -->
+		</body>
+		</html>
+
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-35.9999980926514,-407.089986801147)"><path d=" M36.2399978637695,407.809997558594 L36.2399978637695,407.329986572266" stroke-width="0.479999542236328" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:35.95pt; top:407.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-35.9999980926514,-407.089986801147)"><path d=" M36.2399978637695,407.809997558594 L36.2399978637695,407.329986572266" stroke-width="0.479999542236328" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:36.2pt; top:407.3pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="118" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-36.2399940490723,-407.330001831055)"><path d=" M36.4799995422363,407.570007324219 L124.343997955322,407.570007324219" stroke-width="0.480010986328125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:124.3pt; top:407.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-124.340000152588,-407.089984893799)"><path d=" M124.580001831055,407.809997558594 L124.580001831055,407.329986572266" stroke-width="0.480003356933594" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:124.55pt; top:407.3pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="119" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-124.57999420166,-407.330001831055)"><path d=" M124.819999694824,407.570007324219 L213.404006958008,407.570007324219" stroke-width="0.480010986328125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:213.4pt; top:407.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-213.409996032715,-407.089988708496)"><path d=" M213.649993896484,407.809997558594 L213.649993896484,407.329986572266" stroke-width="0.479995727539063" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:213.6pt; top:407.3pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="154" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-213.649993896484,-407.330001831055)"><path d=" M213.889999389648,407.570007324219 L328.75,407.570007324219" stroke-width="0.480010986328125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:328.7pt; top:407.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-328.749984741211,-407.090042114258)"><path d=" M328.989929199219,407.809997558594 L328.989929199219,407.329986572266" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:328.95pt; top:407.3pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="144" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-328.990005493164,-407.330001831055)"><path d=" M329.230010986328,407.570007324219 L436.630004882813,407.570007324219" stroke-width="0.480010986328125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:436.35pt; top:407.3pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-436.389999389648,-407.330001831055)"><path d=" M436.630004882813,407.570007324219 L437.134002685547,407.570007324219" stroke-width="0.480010986328125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:436.9pt; top:407.3pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="164" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-436.900009155273,-407.330001831055)"><path d=" M437.140014648438,407.570007324219 L558.940002441406,407.570007324219" stroke-width="0.480010986328125" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:558.9pt; top:407.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-558.940002441406,-407.089996337891)"><path d=" M559.179992675781,407.809997558594 L559.179992675781,407.329986572266" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:558.9pt; top:407.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-558.940002441406,-407.089996337891)"><path d=" M559.179992675781,407.809997558594 L559.179992675781,407.329986572266" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:35.95pt; top:407.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="31" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-35.9999980926514,-407.569997787476)"><path d=" M36.2399978637695,430.369995117188 L36.2399978637695,407.809997558594" stroke-width="0.479999542236328" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:124.3pt; top:407.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="31" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-124.340000152588,-407.569995880127)"><path d=" M124.580001831055,430.369995117188 L124.580001831055,407.809997558594" stroke-width="0.480003356933594" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:213.4pt; top:407.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="31" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-213.409996032715,-407.569999694824)"><path d=" M213.649993896484,430.369995117188 L213.649993896484,407.809997558594" stroke-width="0.479995727539063" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:328.7pt; top:407.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="31" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-328.749984741211,-407.570053100586)"><path d=" M328.989929199219,430.369995117188 L328.989929199219,407.809997558594" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:436.6pt; top:407.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="31" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-436.630020141602,-407.557998657227)"><path d=" M436.882019042969,430.369995117188 L436.882019042969,407.809997558594" stroke-width="0.503997802734375" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:558.9pt; top:407.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="31" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-558.940002441406,-407.570007324219)"><path d=" M559.179992675781,430.369995117188 L559.179992675781,407.809997558594" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:35.75pt; top:430.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-35.760009765625,-430.369995117188)"><path d=" M36,430.609985351563 L36.4799995422363,430.609985351563" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:36.2pt; top:430.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="118" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-36.2400093078613,-430.369995117188)"><path d=" M36.4799995422363,430.609985351563 L124.343997955322,430.609985351563" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:124.1pt; top:430.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-124.100006103516,-430.369995117188)"><path d=" M124.339996337891,430.609985351563 L124.819999694824,430.609985351563" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:124.55pt; top:430.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="119" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-124.580009460449,-430.369995117188)"><path d=" M124.819999694824,430.609985351563 L213.404006958008,430.609985351563" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:213.15pt; top:430.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-213.170013427734,-430.369995117188)"><path d=" M213.410003662109,430.609985351563 L213.889999389648,430.609985351563" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:213.65pt; top:430.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="154" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-213.650009155273,-430.369995117188)"><path d=" M213.889999389648,430.609985351563 L328.75,430.609985351563" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:328.7pt; top:430.1pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-328.749984741211,-430.13005065918)"><path d=" M328.989929199219,430.849975585938 L328.989929199219,430.369995117188" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:328.95pt; top:430.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="144" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-328.990020751953,-430.369995117188)"><path d=" M329.230010986328,430.609985351563 L436.630004882813,430.609985351563" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:436.35pt; top:430.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-436.390014648438,-430.369995117188)"><path d=" M436.630004882813,430.609985351563 L437.134002685547,430.609985351563" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:436.9pt; top:430.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="164" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-436.900024414063,-430.369995117188)"><path d=" M437.140014648438,430.609985351563 L558.940002441406,430.609985351563" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:558.9pt; top:430.1pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-558.940002441406,-430.130004882813)"><path d=" M559.179992675781,430.849975585938 L559.179992675781,430.369995117188" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:35.95pt; top:430.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="58" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-35.9999980926514,-430.606069564819)"><path d=" M36.2399978637695,473.590087890625 L36.2399978637695,430.846069335938" stroke-width="0.479999542236328" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:35.75pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-35.7600555419922,-473.590072631836)"><path d=" M36,473.830017089844 L36.4799995422363,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:35.75pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-35.7600555419922,-473.590072631836)"><path d=" M36,473.830017089844 L36.4799995422363,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:36.2pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="118" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-36.2400550842285,-473.590072631836)"><path d=" M36.4799995422363,473.830017089844 L124.343997955322,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:124.3pt; top:430.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="58" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-124.340000152588,-430.606067657471)"><path d=" M124.580001831055,473.590087890625 L124.580001831055,430.846069335938" stroke-width="0.480003356933594" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:124.1pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-124.100051879883,-473.590072631836)"><path d=" M124.339996337891,473.830017089844 L124.819999694824,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:124.55pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="119" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-124.580055236816,-473.590072631836)"><path d=" M124.819999694824,473.830017089844 L213.404006958008,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:213.4pt; top:430.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="58" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-213.409996032715,-430.606071472168)"><path d=" M213.649993896484,473.590087890625 L213.649993896484,430.846069335938" stroke-width="0.479995727539063" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:213.15pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-213.170059204102,-473.590072631836)"><path d=" M213.410003662109,473.830017089844 L213.889999389648,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:213.65pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="154" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-213.650054931641,-473.590072631836)"><path d=" M213.889999389648,473.830017089844 L328.75,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:328.7pt; top:430.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="58" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-328.749984741211,-430.60612487793)"><path d=" M328.989929199219,473.590087890625 L328.989929199219,430.846069335938" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:328.7pt; top:473.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="2" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-328.749984741211,-473.350143432617)"><path d=" M328.989929199219,474.069976806641 L328.989929199219,473.590087890625" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:328.95pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="144" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-328.99006652832,-473.590072631836)"><path d=" M329.230010986328,473.830017089844 L436.630004882813,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:436.6pt; top:430.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="58" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-436.630020141602,-430.59407043457)"><path d=" M436.882019042969,473.590087890625 L436.882019042969,430.846069335938" stroke-width="0.503997802734375" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:436.35pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-436.390060424805,-473.590072631836)"><path d=" M436.630004882813,473.830017089844 L437.134002685547,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:436.9pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="164" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-436.90007019043,-473.590072631836)"><path d=" M437.140014648438,473.830017089844 L558.940002441406,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:558.9pt; top:430.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="58" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-558.940002441406,-430.606079101563)"><path d=" M559.179992675781,473.590087890625 L559.179992675781,430.846069335938" stroke-width="0.47998046875" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:558.7pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-558.700057983398,-473.590072631836)"><path d=" M558.940002441406,473.830017089844 L559.419982910156,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:558.7pt; top:473.55pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-558.700057983398,-473.590072631836)"><path d=" M558.940002441406,473.830017089844 L559.419982910156,473.830017089844" stroke-width="0.479888916015625" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:39.55pt; top:506.25pt;"><span class="ssdspan cs3" style="left:0pt">Advice</span></div>
+		<div class="ssddiv" style="left:28.65pt; top:744.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-28.6800518035889,-744.096050262451)"><path d=" M28.9200000762939,744.335998535156 L29.3999996185303,744.335998535156" stroke-width="0.479896545410156" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:28.65pt; top:744.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-28.6800518035889,-744.096050262451)"><path d=" M28.9200000762939,744.335998535156 L29.3999996185303,744.335998535156" stroke-width="0.479896545410156" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:29.15pt; top:744.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="698" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-29.1600513458252,-744.096050262451)"><path d=" M29.3999996185303,744.335998535156 L551.85996055603,744.335998535156" stroke-width="0.479896545410156" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:551.6pt; top:744.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-551.620054244995,-744.096050262451)"><path d=" M551.8600025177,744.335998535156 L552.339921951294,744.335998535156" stroke-width="0.479896545410156" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:551.6pt; top:744.05pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-551.620054244995,-744.096050262451)"><path d=" M551.8600025177,744.335998535156 L552.339921951294,744.335998535156" stroke-width="0.479896545410156" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:28.9pt; top:744.3pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-28.9200000762939,-744.33595085144)"><path d=" M29.1599998474121,759.215950012207 L29.1599998474121,744.575950622559" stroke-width="0.479999542236328" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:551.85pt; top:744.3pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-551.860033035278,-744.335990905762)"><path d=" M552.099992752075,759.215950012207 L552.099992752075,744.575950622559" stroke-width="0.47991943359375" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:28.9pt; top:758.95pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-28.9200000762939,-758.975950241089)"><path d=" M29.1599998474121,773.855949401855 L29.1599998474121,759.215950012207" stroke-width="0.479999542236328" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:551.85pt; top:758.95pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-551.860033035278,-758.97599029541)"><path d=" M552.099992752075,773.855949401855 L552.099992752075,759.215950012207" stroke-width="0.47991943359375" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:28.9pt; top:773.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-28.9200000762939,-773.615949630737)"><path d=" M29.1599998474121,788.615951538086 L29.1599998474121,773.855949401855" stroke-width="0.479999542236328" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:551.85pt; top:773.6pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-551.860033035278,-773.615989685059)"><path d=" M552.099992752075,788.615951538086 L552.099992752075,773.855949401855" stroke-width="0.47991943359375" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:34.55pt; top:744.25pt;"><span class="ssdspan cs2" style="left:0pt">Consulting time: 10.30 am to 2.30 pm &amp; 3.00pm to 5.00 pm</span></div>
+		<div class="ssddiv" style="left:34.55pt; top:758.85pt;"><span class="ssdspan cs2" style="left:0pt">Consultation by appointment only</span></div>
+		<div class="ssddiv" style="left:34.55pt; top:773.5pt;"><span class="ssdspan cs2" style="left:0pt">In case of emergency at night contact Tavargeri Nursing Home near KC Park, Dharwad.</span></div>
+		<div class="ssddiv" style="left:34.55pt; top:788.2pt;"><span class="ssdspan cs2" style="left:0pt">Sundays and 2nd Saturday Holiday.</span></div>
+		<div class="ssddiv" style="left:28.9pt; top:788.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-28.9200000762939,-788.375951766968)"><path d=" M29.1599998474121,803.27995300293 L29.1599998474121,788.615951538086" stroke-width="0.479999542236328" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:28.65pt; top:803.25pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-28.6800498962402,-803.280054092407)"><path d=" M28.9200000762939,803.520004272461 L29.3999996185303,803.520004272461" stroke-width="0.479900360107422" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:28.65pt; top:803.25pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-28.6800498962402,-803.280054092407)"><path d=" M28.9200000762939,803.520004272461 L29.3999996185303,803.520004272461" stroke-width="0.479900360107422" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:29.15pt; top:803.25pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="698" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-29.1600494384766,-803.280054092407)"><path d=" M29.3999996185303,803.520004272461 L551.85996055603,803.520004272461" stroke-width="0.479900360107422" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:551.85pt; top:788.35pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1" height="21" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-551.860033035278,-788.375991821289)"><path d=" M552.099992752075,803.27995300293 L552.099992752075,788.615951538086" stroke-width="0.47991943359375" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:551.6pt; top:803.25pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-551.620052337646,-803.280054092407)"><path d=" M551.8600025177,803.520004272461 L552.339921951294,803.520004272461" stroke-width="0.479900360107422" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div>
+		<div class="ssddiv" style="left:551.6pt; top:803.25pt" >
+			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="2" height="1" class="ssdsvg" ><defs /><g transform="scale(1.33333)"><g transform="matrix(1,0,0,1,-551.620052337646,-803.280054092407)"><path d=" M551.8600025177,803.520004272461 L552.339921951294,803.520004272461" stroke-width="0.479900360107422" stroke="#000000" stroke-opacity="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" fill="none" /></g></g></svg></div></div>

@@ -1,0 +1,157 @@
+# pages/2_Symptoms.py
+import streamlit as st
+import datetime
+from services import db_dummy
+
+st.set_page_config(page_title="Symptoms", page_icon="📝", layout="wide")
+
+# ---------- helpers ----------
+def now_iso():
+    return datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+
+def get_pid() -> str | None:
+    qp = st.query_params
+    if "pid" in qp and qp["pid"]:
+        return qp["pid"]
+    return st.session_state.get("pid")
+
+def load_existing(patient_id: str):
+    doc = db_dummy.get_patient(patient_id)
+    if not doc:
+        return None, {}
+    return doc, (doc.get("symptoms") or {})
+
+def goto_examination(pid: str):
+    st.session_state["pid"] = pid
+    st.query_params["pid"] = pid
+    st.switch_page("pages/3_Examination Findings.py")
+
+def slug_symptom(label: str) -> str:
+    return "_".join(label.strip().lower().split())
+
+def pretty(label_key: str) -> str:
+    return label_key.replace("_", " ").title()
+
+# ---------- page ----------
+pid = get_pid()
+if not pid:
+    st.error("No patient selected. Open this page from Home after choosing/creating a patient.")
+    st.stop()
+
+doc, existing = load_existing(pid)
+if doc is None:
+    st.error("Patient not found.")
+    st.stop()
+
+# Header
+left, right = st.columns([3, 2])
+with left:
+    st.title("Symptoms")
+with right:
+    st.metric("Patient", doc.get("name", ""))
+    a = doc.get("age", {"years": 0, "months": 0, "days": 0})
+    st.caption(f"Age: {a.get('years',0)}y {a.get('months',0)}m {a.get('days',0)}d")
+
+st.divider()
+
+# Prefill from existing
+pref_selected = [item["key"] for item in existing.get("selected", []) if isinstance(item, dict)]
+pref_notes_map = {item["key"]: item.get("note", "") for item in existing.get("selected", []) if isinstance(item, dict)}
+pref_important = existing.get("important_past_info", "")
+pref_extra = existing.get("extra_notes", "")
+
+# Load editable symptoms list from wrappers (JSON is the only source of truth)
+COMMON_SYMPTOMS = db_dummy.get_common_symptoms()
+
+# --- Checklist with per-item note boxes ---
+st.markdown("### Common Symptoms")
+
+selected_payload = []
+for key in COMMON_SYMPTOMS:
+    label = pretty(key)
+    col_cb, col_note = st.columns([1, 3])
+    with col_cb:
+        checked = st.checkbox(label, key=f"cb_{key}", value=(key in pref_selected))
+    with col_note:
+        note_val = ""
+        if checked:
+            note_val = st.text_input(
+                f"Note for {label}",
+                value=pref_notes_map.get(key, ""),
+                key=f"note_{key}",
+                label_visibility="collapsed",
+            )
+    if checked:
+        selected_payload.append({"key": key, "note": note_val})
+
+# --- Add Symptom (uses db_dummy wrappers) ---
+st.markdown("#### Add Symptom")
+
+if "show_add_symptom" not in st.session_state:
+    st.session_state.show_add_symptom = False
+if "new_symptom_text" not in st.session_state:
+    st.session_state.new_symptom_text = ""
+
+row = st.columns([6, 1])
+with row[1]:
+    if not st.session_state.show_add_symptom:
+        if st.button("➕ Add Symptom", use_container_width=True):
+            st.session_state.show_add_symptom = True
+            st.rerun()
+    else:
+        with st.container(border=True):
+            st.session_state.new_symptom_text = st.text_input(
+                "New symptom",
+                value=st.session_state.new_symptom_text,
+                key="new_symptom_text_input",
+                placeholder="e.g., Neck pain",
+            )
+            c_add, c_cancel = st.columns(2)
+            if c_add.button("Add", key="btn_add_symptom"):
+                label = st.session_state.new_symptom_text
+                if not label or not label.strip():
+                    st.warning("Enter a symptom name.")
+                else:
+                    key = slug_symptom(label)
+                    if key in COMMON_SYMPTOMS:
+                        st.info(f"{pretty(key)} already exists.")
+                    else:
+                        # Use wrapper to persist in data/common_symptoms.json
+                        db_dummy.add_common_symptom(key)
+                        st.success(f"Added: {pretty(key)}")
+                        st.session_state.new_symptom_text = ""
+                        st.session_state.show_add_symptom = False
+                        st.rerun()
+            if c_cancel.button("Cancel", key="btn_cancel_symptom"):
+                st.session_state.new_symptom_text = ""
+                st.session_state.show_add_symptom = False
+                st.rerun()
+
+st.markdown("### Important past information")
+important_past_info = st.text_area(" ", value=pref_important, key="important_past_info", height=120, label_visibility="collapsed")
+
+st.markdown("### Extra notes")
+extra_notes = st.text_area("  ", value=pref_extra, key="extra_notes", height=140, label_visibility="collapsed")
+
+# Buttons
+c1, c2 = st.columns([2, 2])
+with c1:
+    save_btn = st.button("Save", type="primary")
+with c2:
+    next_btn = st.button("Save & Next → Examination")
+
+timestamp = now_iso()
+
+def do_save():
+    db_dummy.save_section(pid, "symptoms", "selected", selected_payload)
+    db_dummy.save_section(pid, "symptoms", "important_past_info", important_past_info)
+    db_dummy.save_section(pid, "symptoms", "extra_notes", extra_notes)
+    db_dummy.save_section(pid, "symptoms", "updated_at", timestamp)
+
+if save_btn:
+    do_save()
+    st.success("Symptoms saved.")
+
+if next_btn:
+    do_save()
+    goto_examination(pid)

@@ -1,0 +1,78 @@
+{
+  "patient_id": "877705c8-1d9c-4dbd-9f2e-aa2dfafc711c",
+  "human_id": "mahati_20230324",
+  "name": "mahati",
+  "name_lc": "mahati",
+  "dob": "2023-03-24",
+  "age": {
+    "years": 2,
+    "months": 5,
+    "days": 0
+  },
+  "weight": {
+    "kg": 2,
+    "g": 0
+  },
+  "height_cm": 2.0,
+  "head_circumference_cm": 1.0,
+  "created_at": "2025-08-24T15:53:51Z",
+  "updated_at": "2025-08-24T15:55:07Z",
+  "symptoms": {
+    "selected": [
+      {
+        "key": "fever",
+        "note": ""
+      },
+      {
+        "key": "cold",
+        "note": ""
+      },
+      {
+        "key": "sore_throat",
+        "note": ""
+      },
+      {
+        "key": "being_pretty",
+        "note": ""
+      }
+    ],
+    "important_past_info": "",
+    "extra_notes": "",
+    "updated_at": "2025-08-24T15:54:47Z"
+  },
+  "examination_history": [
+    {
+      "ts": "2025-08-24T15:55:07Z",
+      "findings_checked": [
+        "RS: Clear"
+      ],
+      "findings_item_notes": {
+        "RS: Clear": ""
+      },
+      "findings_notes": "",
+      "investigations_checked": [],
+      "investigations_item_notes": {},
+      "investigations_notes": "",
+      "results_text": ""
+    }
+  ],
+  "examination": {
+    "latest": {
+      "ts": "2025-08-24T15:55:07Z",
+      "findings_checked": [
+        "RS: Clear"
+      ],
+      "findings_item_notes": {
+        "RS: Clear": ""
+      },
+      "findings_notes": "",
+      "investigations_checked": [],
+      "investigations_item_notes": {},
+      "investigations_notes": "",
+      "results_text": ""
+    }
+  },
+  "investigations": {
+    "results_text": ""
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "91ca72da-5fa8-40db-9260-d2469f13e3d9": {
+    "items": [
+      {
+        "med": "tab_dolo_625",
+        "dose_text": "687903",
+        "dosage_unit": "drops",
+        "frequency": "232",
+        "duration_days": "13",
+        "instructions": "ikcnbeocn",
+        "dosage_unit_sel": "drops"
+      }
+    ],
+    "remarks": "",
+    "updated_at": "2025-08-24T15:26:17Z"
+  },
+  "877705c8-1d9c-4dbd-9f2e-aa2dfafc711c": {
+    "items": [
+      {
+        "med": "tab_dolo_625",
+        "dose_text": "",
+        "dosage_unit": "mg",
+        "frequency": "",
+        "duration_days": "",
+        "instructions": "",
+        "dosage_unit_sel": "mg"
+      },
+      {
+        "med": "tab_amoxicillin_500",
+        "dose_text": "",
+        "dosage_unit": "mg",
+        "frequency": "",
+        "duration_days": "",
+        "instructions": "",
+        "dosage_unit_sel": "mg"
+      }
+    ],
+    "remarks": "",
+    "updated_at": "2025-08-24T15:55:49Z"
+  },
+  "d23ae076-d907-433a-a26e-7eb7c605f074": {
+    "items": [
+      {
+        "med": "tab_dolo_625",
+        "dose_text": "",
+        "dosage_unit": "mg",
+        "frequency": "",
+        "duration_days": "",
+        "instructions": "",
+        "dosage_unit_sel": "mg"
+      },
+      {
+        "med": "tab_amoxicillin_500",
+        "dose_text": "",
+        "dosage_unit": "mg",
+        "frequency": "",
+        "duration_days": "",
+        "instructions": "",
+        "dosage_unit_sel": "mg"
+      }
+    ],
+    "remarks": "",
+    "updated_at": "2025-08-24T16:25:33Z"
+  }
+}

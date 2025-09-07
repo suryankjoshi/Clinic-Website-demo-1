@@ -1,0 +1,648 @@
+{
+  "patient_id": "91ca72da-5fa8-40db-9260-d2469f13e3d9",
+  "human_id": "suryank_joshi_20050813",
+  "name": "Suryank Joshi",
+  "name_lc": "suryank joshi",
+  "dob": "2005-08-13",
+  "age": {
+    "years": 18,
+    "months": 24,
+    "days": 11
+  },
+  "weight": {
+    "kg": 76,
+    "g": 89
+  },
+  "height_cm": 175.0,
+  "head_circumference_cm": 10000.0,
+  "created_at": "2025-08-24T10:26:03Z",
+  "updated_at": "2025-08-27T15:50:27Z",
+  "symptoms": {
+    "selected": [
+      {
+        "key": "fever",
+        "note": "tonight "
+      },
+      {
+        "key": "sore_throat",
+        "note": "last 3 days"
+      },
+      {
+        "key": "vomiting",
+        "note": ""
+      },
+      {
+        "key": "irritability",
+        "note": "always"
+      }
+    ],
+    "important_past_info": "good sh=tuff",
+    "extra_notes": "jsbibiwc",
+    "updated_at": "2025-08-27T15:50:21Z"
+  },
+  "examination_history": [
+    {
+      "ts": "2025-08-24T12:38:42Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "cececc"
+    },
+    {
+      "ts": "2025-08-24T12:40:08Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T13:41:48Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T13:42:30Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T13:43:15Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T13:48:03Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T13:58:30Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T14:11:30Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T14:18:27Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T14:21:41Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T14:35:00Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T14:38:16Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T15:04:01Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T15:07:42Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T15:25:27Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T17:04:07Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T17:14:35Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T17:28:57Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T17:42:10Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T17:49:07Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-24T18:14:13Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    },
+    {
+      "ts": "2025-08-27T15:50:27Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    }
+  ],
+  "examination": {
+    "latest": {
+      "ts": "2025-08-27T15:50:27Z",
+      "findings_checked": [
+        "Icterus",
+        "Lymphadenopathy",
+        "ENT: Clear"
+      ],
+      "findings_item_notes": {
+        "Icterus": "",
+        "Lymphadenopathy": "",
+        "ENT: Clear": "wevwrv"
+      },
+      "findings_notes": "dieowos",
+      "investigations_checked": [
+        "LFT",
+        "USG Abdomen",
+        "Vitamin D"
+      ],
+      "investigations_item_notes": {
+        "LFT": "wewrv",
+        "USG Abdomen": "wevwe",
+        "Vitamin D": "dve"
+      },
+      "investigations_notes": "erfvev",
+      "results_text": "statees"
+    }
+  },
+  "investigations": {
+    "results_text": "statees"
+  }
+}
