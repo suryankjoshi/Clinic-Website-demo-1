@@ -1,213 +1,216 @@
-# pages/3_Prescription.py
+# pages/5_Prescription.py
 import io
-import os
-import datetime as dt
-import tempfile
 from pathlib import Path
+from datetime import datetime, date
+import os
+import tempfile
+import time
+
 
 import streamlit as st
-from docxtpl import DocxTemplate, InlineImage
-from docx.shared import Mm
+from docxtpl import DocxTemplate
+from docx2pdf import convert  # uses Microsoft Word
+import fitz  # PyMuPDF
 
-# swap later (from services import db_firebase as db)
-from services import db_dummy as db
+# ----------------- EDIT THESE TWO FULL PATHS -----------------
+TEMPLATE_PATH = r"C:\Users\surya\Desktop\Clinic_Website_1\data\Final Template.docx"
+OUTPUT_DIR    = r"C:\Users\surya\Desktop\Clinic_Website_1\data\prescriptions"
+# -------------------------------------------------------------
 
-st.set_page_config(page_title="Prescription", page_icon="🧾", layout="centered")
-
-TEMPLATE_PATH = "data/Prescription_template.docx"  # your .docx template
-HEADER_WIDTH_MM = 180
-
-# ---------- helpers ----------
-def get_pid() -> str | None:
-    qp = st.query_params
-    if "pid" in qp and qp["pid"]:
-        return qp["pid"]
-    return st.session_state.get("pid")
-
-def get_visit_id() -> str | None:
-    qp = st.query_params
-    if "visit_id" in qp and qp["visit_id"]:
-        return qp["visit_id"]
-    return st.session_state.get("visit_id")
-
-def _age_from_dob(dob_iso: str | None) -> str:
-    if not dob_iso:
-        return ""
-    try:
-        dob = dt.date.fromisoformat(dob_iso)
-        today = dt.date.today()
-        years = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
-        return str(years)
-    except Exception:
-        return ""
-
-def _line_items(items):
-    if not items:
-        return []
-    out = []
-    for it in items:
-        name = (it.get("name") or "").strip()
-        notes = (it.get("notes") or "").strip()
-        if name or notes:
-            out.append({"name": name, "notes": notes})
-    return out
-
-def _meds_rows(meds):
-    if not meds:
-        return []
-    rows = []
-    for m in meds:
-        row = {
-            "drug": (m.get("drug") or "").strip(),
-            "dose": (m.get("dose") or "").strip(),
-            "route": (m.get("route") or "").strip(),
-            "freq": (m.get("freq") or "").strip(),
-            "days": (m.get("days") or "").strip(),
-            "notes": (m.get("notes") or "").strip(),
-        }
-        # keep only rows with at least a drug name or dose
-        if row["drug"] or row["dose"]:
-            rows.append(row)
-    return rows
-
-def _safe(ctx: dict, key: str, value):
-    """Only keep fields that actually have data (non-empty)."""
-    if isinstance(value, list):
-        if value:  # non-empty list
-            ctx[key] = value
-    else:
-        if value is not None and str(value).strip() != "":
-            ctx[key] = value
-
-def build_context(pid: str, visit_id: str):
-    patient = db.get_patient(pid) or {}
-    visit = db.get_visit(pid, visit_id) or {}
-
-    ctx = {}
-
-    # Demographics (ONLY if present)
-    _safe(ctx, "name", patient.get("name"))
-    age = _age_from_dob(patient.get("dob"))
-    _safe(ctx, "age", age)
-    _safe(ctx, "sex", patient.get("sex"))
-
-    # Prefer visit weight, else patient baseline
-    _safe(ctx, "weight", visit.get("weight") or patient.get("weight"))
-
-    # Visit date
-    visit_date_iso = visit.get("timestamp") or visit.get("visit_date")
-    if not visit_date_iso:
-        visit_date_iso = dt.datetime.now().isoformat()
-    try:
-        visit_dt = dt.datetime.fromisoformat(visit_date_iso.replace("Z", "+00:00"))
-    except Exception:
-        visit_dt = dt.datetime.now()
-    _safe(ctx, "visit_date", visit_dt.strftime("%d %b %Y"))
-
-    # Sections (one line per item; keep only if non-empty)
-    _safe(ctx, "symptoms", _line_items(visit.get("symptoms")))
-    _safe(ctx, "examination_findings", _line_items(visit.get("examination_findings")))
-    _safe(ctx, "investigations_advised", _line_items(visit.get("investigations_advised")))
-
-    # Diagnoses / advice / followup
-    _safe(ctx, "diagnoses", visit.get("diagnoses"))
-    _safe(ctx, "advice", visit.get("advice"))
-    _safe(ctx, "followup_date", visit.get("followup_date"))
-
-    # Medications (table rows; only if any)
-    _safe(ctx, "meds", _meds_rows(visit.get("medications")))
-
-    # Doctor details
-    _safe(ctx, "doctor_name", visit.get("doctor_name") or patient.get("doctor_name"))
-    _safe(ctx, "reg_no", visit.get("reg_no") or patient.get("reg_no"))
-
-    # Optional clinic header image
-    header_path = (visit.get("clinic_header") or patient.get("clinic_header") or "").strip()
-    if header_path and Path(header_path).exists():
-        ctx["_header_img_path"] = header_path
-
-    return ctx
-
-def render_docx(template_path: str, out_path: str, context: dict):
-    tpl = DocxTemplate(template_path)
-    # Add header image only if present
-    if context.get("_header_img_path"):
-        context["header_image"] = InlineImage(tpl, context["_header_img_path"], width=Mm(HEADER_WIDTH_MM))
-    tpl.render(context)
-    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
-    tpl.save(out_path)
-
-def convert_docx_to_pdf(input_path: str, output_path: str) -> bool:
-    # 1) Try docx2pdf (MS Word on Windows)
-    try:
-        from docx2pdf import convert
-        convert(input_path, output_path)
-        return Path(output_path).exists()
-    except Exception:
-        pass
-    # 2) LibreOffice headless
-    try:
-        out_dir = str(Path(output_path).parent.resolve())
-        import subprocess
-        cmd = ["soffice", "--headless", "--convert-to", "pdf", "--outdir", out_dir, str(Path(input_path).resolve())]
-        subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        produced = Path(out_dir) / (Path(input_path).stem + ".pdf")
-        if produced.exists():
-            Path(output_path).unlink(missing_ok=True)
-            produced.replace(output_path)
-            return True
-    except Exception:
-        pass
-    return False
-
-def make_filename(name: str | None, dt_str: str) -> str:
-    safe = "".join(c for c in (name or "Patient") if c.isalnum() or c in (" ", "_", "-")).strip().replace(" ", "_")
-    return f"Prescription_{safe}_{dt_str}.pdf"
-
-# ---------- UI ----------
+st.set_page_config(page_title="Prescription", layout="wide")
 st.title("Prescription")
 
-pid = get_pid()
-visit_id = get_visit_id()
-if not pid or not visit_id:
-    st.error("Missing patient or visit.")
-    st.stop()
 
-ctx = build_context(pid, visit_id)
-date_token = dt.datetime.now().strftime("%Y%m%d")
-outfile_name = make_filename(ctx.get("name"), date_token)
+def get_patient_data() -> dict:
+    """
+    Load the fresh patient record using st.session_state['pid'] (or query param 'pid').
+    """
+    import json
+    from pathlib import Path
+    import streamlit as st
 
-left, right = st.columns([1, 2])
-with left:
-    if st.button("Generate PDF", type="primary", use_container_width=True):
-        with st.spinner("Building prescription..."):
-            tmpdir = tempfile.mkdtemp(prefix="presc_")
-            docx_path = os.path.join(tmpdir, f"{Path(outfile_name).stem}.docx")
-            pdf_path = os.path.join(tmpdir, outfile_name)
+    pid = st.session_state.get("pid") or st.query_params.get("pid")
+    if not pid:
+        st.error("No patient selected. Missing both session_state['pid'] and query param 'pid'].")
+        st.stop()
 
-            render_docx(TEMPLATE_PATH, docx_path, ctx)
-            ok = convert_docx_to_pdf(docx_path, pdf_path)
+    p = Path("data/patients") / f"{pid}.json"
+    if not p.exists():
+        st.error(f"Patient JSON not found for pid={pid} at:\n{p}")
+        st.stop()
 
-            if not ok or not Path(pdf_path).exists():
-                st.error("PDF conversion failed. Install Microsoft Word (docx2pdf) or LibreOffice.")
-            else:
-                with open(pdf_path, "rb") as f:
-                    pdf_bytes = f.read()
-                st.download_button(
-                    "Download Prescription (PDF)",
-                    data=pdf_bytes,
-                    file_name=outfile_name,
-                    mime="application/pdf",
-                    use_container_width=True,
-                )
+    with p.open("r", encoding="utf-8") as f:
+        return json.load(f)
 
-with right:
-    # Minimal header preview — ONLY fields that exist
-    preview_bits = []
-    if "name" in ctx: preview_bits.append(f"**Patient:** {ctx['name']}")
-    if "age" in ctx or "sex" in ctx:
-        preview_bits.append(f"**Age/Sex:** {ctx.get('age','')}/{ctx.get('sex','')}".rstrip("/"))
-    if "visit_date" in ctx: preview_bits.append(f"**Visit:** {ctx['visit_date']}")
-    if "weight" in ctx: preview_bits.append(f"**Weight:** {ctx['weight']} kg")
-    st.markdown("  \n".join(preview_bits))
- 
+
+def _fmt_age(p) -> str:
+    a = p.get("age") or {}
+    y = int(a.get("years") or 0); m = int(a.get("months") or 0); d = int(a.get("days") or 0)
+    if y: return f"{y}y {m}m"
+    if m: return f"{m}m {d}d"
+    return f"{d}d"
+
+def _fmt_weight(w) -> str:
+    if not w: return ""
+    kg = w.get("kg"); g = w.get("g")
+    if kg and g: return f"{kg} kg {int(g)} g"
+    if kg: return f"{kg} kg"
+    if g: return f"{int(g)} g"
+    return ""
+
+def _kv_list_from_dict(d: dict | None):
+    if not d: return []
+    return [{"label": str(k), "value": str(v)} for k, v in d.items()]
+
+def _select_todays_visit(p: dict) -> dict:
+    today = date.today().isoformat()
+    # today = st.session_state.get("today_override", date.today()).isoformat()
+    hist = p.get("examination_history") or []
+    by_date = {h.get("date"): h for h in hist if "date" in h}
+    return by_date.get(today) or (hist[0] if hist else {})
+
+def _build_context(p: dict) -> tuple[dict, str]:
+    visit = _select_todays_visit(p)
+
+    patient = {
+        "name": p.get("name") or "",
+        "age": _fmt_age(p),
+        "sex": p.get("sex") or "",
+        "weight": _fmt_weight(p.get("weight")),
+        "height": f"{p.get('height_cm')} cm" if p.get("height_cm") is not None else "",
+        "head_circ": f"{p.get('head_circumference_cm')} cm" if p.get("head_circumference_cm") is not None else "",
+    }
+
+    raw_date = visit.get("date") or p.get("created_at") or date.today().isoformat()
+    try:
+        visit_date = datetime.fromisoformat(str(raw_date).replace("Z","")).strftime("%d-%m-%Y")
+    except Exception:
+        visit_date = str(raw_date)
+
+    exam_findings = _kv_list_from_dict(visit.get("symptoms")) + _kv_list_from_dict(visit.get("findings"))
+    investigations = _kv_list_from_dict(visit.get("investigations"))
+
+    meds_block = visit.get("medications") or {}
+    meds = []
+    for it in meds_block.get("items", []):
+        unit = it.get("dosage_unit_sel") or it.get("dosage_unit") or ""
+        dose = f"{it.get('dose_text','')}{(' ' + unit) if unit else ''}".strip()
+        dur = (it.get("duration_days") or "")
+        dur = f"{dur} days" if str(dur) else ""
+        meds.append({
+            "drug": str(it.get("med") or ""),
+            "dose": dose,
+            "freq": str(it.get("frequency") or ""),
+            "duration": dur,
+            "instructions": str(it.get("instructions") or "")
+        })
+
+    context = {
+        "visit_date": visit_date,
+        "patient": patient,
+        "exam_findings": exam_findings,
+        "symptoms_important": visit.get("symptoms_important") or "",
+        "symptoms_extra": visit.get("symptoms_extra") or "",
+        "findings_notes": visit.get("findings_notes") or "",
+        "investigations": investigations,
+        "investigations_notes": visit.get("investigations_notes") or "",
+        "results_text": visit.get("results_text") or "",
+        "medications": meds,
+        "remarks": meds_block.get("remarks") or "",
+        "advice": "",
+    }
+    return context, (visit.get("date") or date.today().isoformat())
+
+def render_docx_temp(template_path: str, ctx: dict) -> Path:
+    """Render the template to a temporary .docx and return its path (caller deletes)."""
+    # NamedTemporaryFile must be closed before Word can reopen it on Windows
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".docx")
+    tmp_path = Path(tmp.name)
+    tmp.close()
+
+    doc = DocxTemplate(template_path)
+    doc.render(ctx)
+    doc.save(str(tmp_path))
+    return tmp_path
+
+
+def export_pdf(docx_path: Path, out_pdf: Path):
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
+
+    # capture old mtime (if any), then remove the file
+    old_mtime = out_pdf.stat().st_mtime if out_pdf.exists() else None
+    if out_pdf.exists():
+        try:
+            out_pdf.unlink()
+        except Exception:
+            pass
+
+    try:
+        from win32com.client import DispatchEx, gencache, constants
+        gencache.EnsureDispatch("Word.Application")
+        word = DispatchEx("Word.Application")
+        word.Visible = False
+        word.DisplayAlerts = 0
+        doc = word.Documents.Open(
+            FileName=str(docx_path),
+            ReadOnly=True,
+            AddToRecentFiles=False,
+            ConfirmConversions=False,
+        )
+        try:
+            doc.ExportAsFixedFormat(
+                OutputFileName=str(out_pdf),
+                ExportFormat=constants.wdExportFormatPDF,
+                OpenAfterExport=False,
+            )
+        finally:
+            doc.Close(False)
+            word.Quit()
+
+        # --- wait until the file is actually updated ---
+        deadline = time.time() + 5.0  # up to 5s
+        while time.time() < deadline:
+            if out_pdf.exists() and out_pdf.stat().st_size > 0:
+                if old_mtime is None or out_pdf.stat().st_mtime != old_mtime:
+                    break
+            time.sleep(0.15)
+
+    except Exception as e:
+        st.error(f"PDF export failed: {e}")
+
+
+def preview_pdf_as_images(pdf_path: Path):
+    images = []
+    with fitz.open(str(pdf_path)) as pdf:
+        for page in pdf:
+            pix = page.get_pixmap(dpi=144)
+            images.append(io.BytesIO(pix.tobytes("png")))
+    return images
+
+# ========= Execute on page load (no buttons) =========
+pdata = get_patient_data()
+ctx, visit_iso = _build_context(pdata)
+
+patient_name_safe = (pdata.get("name") or "patient").replace(" ", "_")
+base = f"{patient_name_safe}_{visit_iso.replace('-','')}"
+out_dir = Path(OUTPUT_DIR)
+pdf_path  = out_dir / f"{base}.pdf"
+
+# render to temp DOCX, export to PDF, then delete the temp DOCX
+tmp_docx = render_docx_temp(TEMPLATE_PATH, ctx)
+try:
+    export_pdf(tmp_docx, pdf_path)
+finally:
+    try:
+        os.unlink(tmp_docx)
+    except Exception:
+        pass
+
+
+st.subheader("Preview")
+if pdf_path.exists() and pdf_path.stat().st_size > 0:
+    for i, img in enumerate(preview_pdf_as_images(pdf_path), 1):
+        st.image(img, caption=f"Page {i}", use_container_width=True)
+    st.success(f"SAVED PDF → {pdf_path}")
+else:
+    st.warning("PDF not created. Check Microsoft Word is installed/activated and the template path is correct.")

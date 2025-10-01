@@ -2,6 +2,10 @@
 import streamlit as st
 import datetime
 from services import db_dummy
+from services.session_utils import apply_new_visit_fresh_state
+
+
+apply_new_visit_fresh_state()
 
 st.set_page_config(page_title="Symptoms", page_icon="📝", layout="wide")
 
@@ -54,11 +58,21 @@ with right:
 
 st.divider()
 
-# Prefill from existing
-pref_selected = [item["key"] for item in existing.get("selected", []) if isinstance(item, dict)]
-pref_notes_map = {item["key"]: item.get("note", "") for item in existing.get("selected", []) if isinstance(item, dict)}
-pref_important = existing.get("important_past_info", "")
-pref_extra = existing.get("extra_notes", "")
+# Prefill from existing (DICT schema: {symptom_key: note})
+# Prefill from today's record in history (not from doc["symptoms"])
+today_str = datetime.date.today().isoformat()
+# today_str = st.session_state.get("today_override", date.today()).isoformat()
+
+hist = db_dummy.get_exams(pid) or []
+today_rec = next((r for r in hist if r.get("date") == today_str), {})
+
+selected_dict = today_rec.get("symptoms", {}) if isinstance(today_rec.get("symptoms", {}), dict) else {}
+pref_selected = list(selected_dict.keys())
+pref_notes_map = selected_dict
+
+pref_important = today_rec.get("symptoms_important", "")
+pref_extra = today_rec.get("symptoms_extra", "")
+
 
 # Load editable symptoms list from wrappers (JSON is the only source of truth)
 COMMON_SYMPTOMS = db_dummy.get_common_symptoms()
@@ -66,7 +80,7 @@ COMMON_SYMPTOMS = db_dummy.get_common_symptoms()
 # --- Checklist with per-item note boxes ---
 st.markdown("### Common Symptoms")
 
-selected_payload = []
+selected_map = {}
 for key in COMMON_SYMPTOMS:
     label = pretty(key)
     col_cb, col_note = st.columns([1, 3])
@@ -82,7 +96,7 @@ for key in COMMON_SYMPTOMS:
                 label_visibility="collapsed",
             )
     if checked:
-        selected_payload.append({"key": key, "note": note_val})
+        selected_map[key] = note_val
 
 # --- Add Symptom (uses db_dummy wrappers) ---
 st.markdown("#### Add Symptom")
@@ -116,7 +130,6 @@ with row[1]:
                     if key in COMMON_SYMPTOMS:
                         st.info(f"{pretty(key)} already exists.")
                     else:
-                        # Use wrapper to persist in data/common_symptoms.json
                         db_dummy.add_common_symptom(key)
                         st.success(f"Added: {pretty(key)}")
                         st.session_state.new_symptom_text = ""
@@ -143,10 +156,18 @@ with c2:
 timestamp = now_iso()
 
 def do_save():
-    db_dummy.save_section(pid, "symptoms", "selected", selected_payload)
-    db_dummy.save_section(pid, "symptoms", "important_past_info", important_past_info)
-    db_dummy.save_section(pid, "symptoms", "extra_notes", extra_notes)
-    db_dummy.save_section(pid, "symptoms", "updated_at", timestamp)
+    today_str = datetime.date.today().isoformat()
+    # today_str = st.session_state.get("today_override", date.today()).isoformat()
+    hist = db_dummy.get_exams(pid) or []
+    base = next((r for r in hist if r.get("date") == today_str), {"date": today_str})
+
+    # Update ONLY the symptoms-related fields
+    base["symptoms"] = selected_map
+    base["symptoms_important"] = important_past_info.strip()
+    base["symptoms_extra"] = extra_notes.strip()
+
+    db_dummy.add_exam(pid, base)  # date-keyed overwrite (merged)
+
 
 if save_btn:
     do_save()

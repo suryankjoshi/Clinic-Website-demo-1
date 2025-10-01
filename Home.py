@@ -1,6 +1,7 @@
 # Home.py
 import streamlit as st
 import os, json, uuid, datetime
+from datetime import date
 
 # ====== CONFIG ======
 DATA_DIR = "data/patients"
@@ -14,7 +15,7 @@ def slug_name(name: str) -> str:
 def compute_dob_from_age(y: int, m: int, d: int) -> str | None:
     y = int(y or 0); m = int(m or 0); d = int(d or 0)
     if y == 0 and m == 0 and d == 0: return None
-    today = datetime.date.today()
+    today = date.today()
     # subtract days
     ref = today - datetime.timedelta(days=d)
     # subtract months safely
@@ -33,8 +34,8 @@ def compute_dob_from_age(y: int, m: int, d: int) -> str | None:
     except Exception:
         return None
 
-def now_iso():
-    return datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+def today_date():
+    return datetime.date.today().isoformat()
 
 def load_index() -> list[dict]:
     if not os.path.exists(INDEX_PATH): return []
@@ -85,7 +86,28 @@ def goto_symptoms(pid: str):
     st.query_params["pid"] = pid             # URL param
     st.switch_page("pages/2_Symptoms.py")    # redirect
 
+def goto_history(pid: str):
+    st.session_state["pid"] = pid
+    st.query_params["pid"] = pid
+    st.switch_page("pages/2_History.py")
 # ====== UI ======
+
+from datetime import date
+import streamlit as st
+
+# st.title("Home")
+
+# # Date chooser for test mode
+# test_date = st.date_input("Pick working date", value=date.today())
+
+# if st.button("Set as Current Date"):
+#     st.session_state["today_override"] = test_date
+#     st.success(f"📅 Current working date set to {test_date.isoformat()}")
+
+# # Show what date is active now
+# current = st.session_state.get("today_override", date.today())
+# st.info(f"Using date: {current.isoformat()}")
+
 st.set_page_config(page_title="Home", page_icon="🏠", layout="wide")
 st.title("Home")
 
@@ -112,13 +134,14 @@ with left:
 
     height_cm = st.number_input("Height (cm)", min_value=0.0, step=0.1, value=0.0, key="hcm")
     head_circ_cm = st.number_input("Head circumference (cm)", min_value=0.0, step=0.1, value=0.0, key="hccm")
+    sex = st.selectbox("Sex", ["Male", "Female", "Other"], index=0, key="sex")
 
     colb1, colb2 = st.columns([3,2])
     with colb1:
         save_btn = st.button("Save & go to Symptoms", type="primary")
     with colb2:
         if st.button("Clear"):
-            for k in ["name","age_y","age_m","age_d","wkg","wg","hcm","hccm"]:
+            for k in ["name","age_y","age_m","age_d","wkg","wg","hcm","hccm","sex"]:
                 if k in st.session_state: del st.session_state[k]
             st.rerun()
 
@@ -126,7 +149,7 @@ with left:
     if save_btn:
         name_lc = slug_name(name)
         dob = compute_dob_from_age(age_y, age_m, age_d)
-        now = now_iso()
+        now = today_date()
         pid = str(uuid.uuid4())
         human_id = f"{slug_name(name).replace(' ','_')}_{dob.replace('-','')}" if dob else f"{slug_name(name).replace(' ','_')}"
 
@@ -137,11 +160,11 @@ with left:
             "name_lc": name_lc,
             "dob": dob,
             "age": {"years": int(age_y or 0), "months": int(age_m or 0), "days": int(age_d or 0)},
+            "sex": sex,
             "weight": {"kg": int(weight_kg or 0), "g": int(weight_g or 0)},
             "height_cm": float(height_cm or 0.0),
             "head_circumference_cm": float(head_circ_cm or 0.0),
             "created_at": now,
-            "updated_at": now
         }
 
         existing = find_existing_by_name_dob(name_lc, dob)
@@ -165,16 +188,21 @@ if st.session_state.get("dup_pending"):
     def dup_dialog():
         dp = st.session_state.dup_pending
         ex = read_patient_doc(dp["existing_pid"])
+        exd = ex or {}  # <- guard None
+
         st.write("A patient with the **same name & DOB** was found.")
-        st.markdown(f"- Existing: **{ex.get('name','')}**  | Age: {ex.get('age',{})}  ")
+        st.markdown(f"- Existing: **{exd.get('name','')}**  | Age: {exd.get('age',{})}")
         st.markdown(f"- New entry: **{dp['new_doc'].get('name','')}**  | Age: {dp['new_doc'].get('age',{})}")
 
+
         c1, c2 = st.columns(2)
+        # CHANGE in "Duplicate modal" -> button action
         with c1:
             if st.button("Open existing"):
                 pid = dp["existing_pid"]
                 st.session_state.dup_pending = None
-                goto_symptoms(pid)
+                goto_history(pid)   # was: goto_symptoms(pid)
+
         with c2:
             if st.button("Create new anyway", type="primary"):
                 doc = dp["new_doc"]
@@ -209,5 +237,5 @@ with right:
             with c2:
                 a = item.get("age", {})
                 st.markdown(f"Age: {a.get('years',0)}y {a.get('months',0)}m {a.get('days',0)}d")
-            if st.button("Open Symptoms", key=f"open_{item['patient_id']}"):
-                goto_symptoms(item["patient_id"])
+            if st.button("Open History", key=f"open_{item['patient_id']}"):   # was: "Open Symptoms"
+                goto_history(item["patient_id"]) 

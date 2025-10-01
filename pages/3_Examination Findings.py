@@ -2,12 +2,14 @@
 import streamlit as st
 import datetime
 from services import db_dummy
+from services.session_utils import apply_new_visit_fresh_state
+
+
+apply_new_visit_fresh_state()
 
 st.set_page_config(page_title="Examination Findings", page_icon="🩺", layout="wide")
 
 # ================= helpers =================
-def now_iso():
-    return datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
 
 def get_pid() -> str | None:
     qp = st.query_params
@@ -26,34 +28,41 @@ if not pid:
     st.error("No patient selected. (Missing pid)")
     st.stop()
 
-# load last exam (prefill)
-try:
-    prev_list = db_dummy.get_exams(pid) or []
-except AttributeError:
-    prev_list = db_dummy.get_exam_history(pid) if hasattr(db_dummy, "get_exam_history") else []
-last = prev_list[-1] if prev_list else {}
+# Load patient + existing sections for prefill
+# Load today's examination record from history (one per day)
+today_str = datetime.date.today().isoformat()
+hist = db_dummy.get_exams(pid) or []
+today_rec = next((r for r in hist if r.get("date") == today_str), {})
+
+# Prefill maps/text from today's record
+pref_findings_map = today_rec.get("findings", {}) if isinstance(today_rec.get("findings", {}), dict) else {}
+pref_findings_additional = today_rec.get("findings_notes", "")
+
+pref_inv_map = today_rec.get("investigations", {}) if isinstance(today_rec.get("investigations", {}), dict) else {}
+pref_inv_additional = today_rec.get("investigations_notes", "")
+pref_results_txt = today_rec.get("results_text", "")
+
 
 # ---------- FINDINGS ----------
 st.subheader("Examination Findings")
 
 COMMON_FINDINGS = db_dummy.get_common_findings()
-findings_checked, findings_item_notes = [], {}
+findings_map = {}
 
 for i, f in enumerate(COMMON_FINDINGS):
     col_chk, col_note = st.columns([1.2, 3.8])
     k_chk, k_note = f"chk_find_{sanitize_key(f)}_{i}", f"note_find_{sanitize_key(f)}_{i}"
-    checked = col_chk.checkbox(f, value=f in last.get("findings_checked", []), key=k_chk)
-    default_note = (last.get("findings_item_notes", {}) or {}).get(f, "")
+    checked = col_chk.checkbox(f, value=(f in pref_findings_map), key=k_chk)
     if checked:
-        findings_checked.append(f)
+        default_note = pref_findings_map.get(f, "")
         note = col_note.text_input("Note", value=default_note, key=k_note, placeholder="Add detail for this finding…")
-        findings_item_notes[f] = note
+        findings_map[f] = note
     else:
         col_note.markdown("&nbsp;", unsafe_allow_html=True)
 
 findings_notes = st.text_area(
     "Additional Findings (free text)",
-    value=last.get("findings_notes", ""),
+    value=pref_findings_additional,
     placeholder="e.g., Mild dehydration, anxious appearance...",
     height=100
 )
@@ -95,25 +104,24 @@ st.divider()
 st.subheader("Investigations Advised")
 
 COMMON_INVESTIGATIONS = db_dummy.get_common_investigations()
-inv_checked, inv_item_notes = [], {}
+inv_map = {}
 
 for j, test in enumerate(COMMON_INVESTIGATIONS):
     col_chk, col_note = st.columns([1.2, 3.8])
     k_chk, k_note = f"chk_inv_{sanitize_key(test)}_{j}", f"note_inv_{sanitize_key(test)}_{j}"
-    checked = col_chk.checkbox(test, value=test in last.get("investigations_checked", []), key=k_chk)
-    default_note = (last.get("investigations_item_notes", {}) or {}).get(test, "")
+    checked = col_chk.checkbox(test, value=(test in pref_inv_map), key=k_chk)
     if checked:
-        inv_checked.append(test)
+        default_note = pref_inv_map.get(test, "")
         note = col_note.text_input(
             "Note", value=default_note, key=k_note, placeholder="Add detail (e.g., reason/priority)…"
         )
-        inv_item_notes[test] = note
+        inv_map[test] = note
     else:
         col_note.markdown("&nbsp;", unsafe_allow_html=True)
 
 inv_notes = st.text_area(
     "Additional Investigations (free text)",
-    value=last.get("investigations_notes", ""),
+    value=pref_inv_additional,
     placeholder="e.g., Ferritin, Peripheral smear...",
     height=100
 )
@@ -156,37 +164,31 @@ with st.form("exam_save_form", clear_on_submit=False):
     st.subheader("Investigation Results")
     results_txt = st.text_area(
         "Results (free text)",
-        value=last.get("results_text", ""),
+        value=pref_results_txt,
         placeholder="e.g., CBC: Hb 11.2 g/dL, WBC 8.1k, Platelets 2.3L; CRP 4 mg/L…",
         height=140,
     )
     submitted = st.form_submit_button("💾 Save Examination")
-    
 
 if submitted:
-    record = {
-        "ts": now_iso(),
-        "findings_checked": findings_checked,
-        "findings_item_notes": findings_item_notes,
+    today_str = datetime.date.today().isoformat()
+    # today_str = st.session_state.get("today_override", date.today()).isoformat()
+
+    hist = db_dummy.get_exams(pid) or []
+    base = next((r for r in hist if r.get("date") == today_str), {"date": today_str})
+
+    # Update ONLY the examination-related fields
+    base.update({
+        "findings": findings_map,
         "findings_notes": findings_notes.strip(),
-        "investigations_checked": inv_checked,
-        "investigations_item_notes": inv_item_notes,
+        "investigations": inv_map,
         "investigations_notes": inv_notes.strip(),
         "results_text": results_txt.strip(),
-    }
-    if hasattr(db_dummy, "add_exam"):
-        db_dummy.add_exam(pid, record)
-    elif hasattr(db_dummy, "save_exam"):
-        db_dummy.save_exam(pid, record)
-    elif hasattr(db_dummy, "append_exam"):
-        db_dummy.append_exam(pid, record)
-    else:
-        st.error("db_dummy is missing an exam-save method.")
-        st.stop()
-    st.success("Examination saved.")
-    
-    db_dummy.save_section(pid, "investigations", "results_text", results_txt)
-    st.session_state["pid"] = pid  # ensure Medications page knows the patient
-    st.switch_page("pages/4_Medications.py")
+    })
 
+    db_dummy.add_exam(pid, base)  # date-keyed overwrite (but we merged above)
+
+    st.success("Examination saved.")
+    st.session_state["pid"] = pid
+    st.switch_page("pages/4_Medications.py")
 

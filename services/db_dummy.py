@@ -304,23 +304,32 @@ def get_exams(patient_id: str) -> List[Dict[str, Any]]:
     return doc.get("examination_history", [])
 
 def add_exam(patient_id: str, record: Dict[str, Any]) -> bool:
-    """Append an examination record to history and set as latest in doc['examination'].""" 
+    """Append/overwrite an examination record by calendar date (YYYY-MM-DD)."""
     doc = get_patient(patient_id)
     if not doc:
         return False
+
+    # Ensure list exists
     hist = doc.get("examination_history", [])
     if not isinstance(hist, list):
         hist = []
-    # Ensure timestamp
-    if "ts" not in record:
-        record["ts"] = _now_iso()
+
+    # Use only a date (no time); if missing, set to today (local)
+    date_str = record.get("date")
+    if not date_str:
+        date_str = datetime.date.today().isoformat()  # e.g., "2025-09-30"
+        record["date"] = date_str
+
+    # Remove any existing record for the same date, then append the new one
+    hist = [r for r in hist if r.get("date") != date_str]
     hist.append(record)
+
     doc["examination_history"] = hist
-    # Optionally reflect latest snapshot
-    doc["examination"] = {"latest": record}
     doc["updated_at"] = _now_iso()
     _write_json(_patient_path(patient_id), doc)
     return True
+
+
 
 # Backward-compat alias if older code calls these:
 def get_exam_history(patient_id: str) -> List[Dict[str, Any]]:
@@ -407,3 +416,35 @@ def finalize_prescription(pid: str, visit_id: str, data: dict) -> None:
 
     # Always write back using set_visit
     set_visit(pid, visit_id, visit)
+
+
+def _today_dd_mm_yyyy() -> str:
+    return datetime.datetime.now().strftime("%d %m %Y")
+
+def _expected_artifact_path(pid: str, visit_id: str) -> str:
+    return os.path.join("data", "prescriptions", pid, f"{visit_id}.pdf")
+
+def create_visit(pid: str, visit: Dict[str, Any]) -> str:
+    if not get_patient(pid):
+        raise KeyError(f"patient not found: {pid}")
+    visits = _read_visits(pid)
+    vid = f"v{int(datetime.datetime.utcnow().timestamp() * 1000)}"
+
+    visit = dict(visit or {})
+    visit.setdefault("pid", pid)
+    visit.setdefault("visit_id", vid)
+    visit["created_at"] = visit.get("created_at") or _today_dd_mm_yyyy()
+
+    artifact = visit.get("artifact") or {}
+    if not artifact.get("path"):
+        artifact = {"type": "pdf", "path": _expected_artifact_path(pid, vid)}
+    visit["artifact"] = artifact
+
+    try:
+        os.makedirs(os.path.dirname(artifact["path"]), exist_ok=True)
+    except Exception:
+        pass
+
+    visits[vid] = visit
+    _write_visits(pid, visits)
+    return vid

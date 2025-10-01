@@ -1,0 +1,76 @@
+{
+  "patient_id": "98e2e40f-464f-472b-9d1d-e99a7cbe1209",
+  "human_id": "dd",
+  "name": "dd",
+  "name_lc": "dd",
+  "dob": null,
+  "age": {
+    "years": 0,
+    "months": 0,
+    "days": 0
+  },
+  "sex": "Male",
+  "weight": {
+    "kg": 0,
+    "g": 0
+  },
+  "height_cm": 0.0,
+  "head_circumference_cm": 100.0,
+  "created_at": "2025-10-01",
+  "examination_history": [
+    {
+      "date": "2025-10-01",
+      "symptoms": {
+        "fever": "",
+        "cough": "",
+        "wheezing": ""
+      },
+      "symptoms_important": "",
+      "symptoms_extra": "",
+      "findings": {
+        "Dehydration": "",
+        "RS: Clear": ""
+      },
+      "findings_notes": "",
+      "investigations": {
+        "CRP": "",
+        "ESR": ""
+      },
+      "investigations_notes": "",
+      "results_text": "",
+      "medications": {
+        "items": [
+          {
+            "med": "tab_dolo_625",
+            "dose_text": "",
+            "dosage_unit": "mg",
+            "frequency": "",
+            "duration_days": "",
+            "instructions": "",
+            "dosage_unit_sel": "mg"
+          },
+          {
+            "med": "tab_levocetirizine_5",
+            "dose_text": "",
+            "dosage_unit": "mg",
+            "frequency": "",
+            "duration_days": "",
+            "instructions": "",
+            "dosage_unit_sel": "mg"
+          },
+          {
+            "med": "tab_amoxicillin_500",
+            "dose_text": "",
+            "dosage_unit": "mg",
+            "frequency": "",
+            "duration_days": "",
+            "instructions": "",
+            "dosage_unit_sel": "mg"
+          }
+        ],
+        "remarks": ""
+      }
+    }
+  ],
+  "updated_at": "2025-10-01T14:18:49Z"
+}
