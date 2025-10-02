@@ -5,16 +5,18 @@ from datetime import datetime, date
 import os
 import tempfile
 import time
-
-
 import streamlit as st
 from docxtpl import DocxTemplate
 from docx2pdf import convert  # uses Microsoft Word
 import fitz  # PyMuPDF
+import base64
+
+from services.date_utils import get_today, TEST_MODE
+
 
 # ----------------- EDIT THESE TWO FULL PATHS -----------------
 TEMPLATE_PATH = r"C:\Users\surya\Desktop\Clinic_Website_1\data\Final Template.docx"
-OUTPUT_DIR    = r"C:\Users\surya\Desktop\Clinic_Website_1\data\prescriptions"
+OUTPUT_DIR    = r"C:\Users\surya\Desktop\Clinic_Website_1\out\prescriptions"
 # -------------------------------------------------------------
 
 st.set_page_config(page_title="Prescription", layout="wide")
@@ -63,8 +65,8 @@ def _kv_list_from_dict(d: dict | None):
     return [{"label": str(k), "value": str(v)} for k, v in d.items()]
 
 def _select_todays_visit(p: dict) -> dict:
-    today = date.today().isoformat()
-    # today = st.session_state.get("today_override", date.today()).isoformat()
+    # today = date.today().isoformat()
+    today = get_today().isoformat()
     hist = p.get("examination_history") or []
     by_date = {h.get("date"): h for h in hist if "date" in h}
     return by_date.get(today) or (hist[0] if hist else {})
@@ -179,22 +181,41 @@ def export_pdf(docx_path: Path, out_pdf: Path):
         st.error(f"PDF export failed: {e}")
 
 
-def preview_pdf_as_images(pdf_path: Path):
-    images = []
-    with fitz.open(str(pdf_path)) as pdf:
-        for page in pdf:
-            pix = page.get_pixmap(dpi=144)
-            images.append(io.BytesIO(pix.tobytes("png")))
-    return images
+def render_pdf_inline(pdf_path: Path, height: int = 800):
+    with open(pdf_path, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode("utf-8")
+    st.markdown(
+        f"""
+        <iframe
+            src="data:application/pdf;base64,{b64}#toolbar=1&navpanes=1&scrollbar=1"
+            width="100%"
+            height="{height}px"
+            style="border:none;"
+        ></iframe>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # ========= Execute on page load (no buttons) =========
+# after building context
 pdata = get_patient_data()
 ctx, visit_iso = _build_context(pdata)
 
 patient_name_safe = (pdata.get("name") or "patient").replace(" ", "_")
-base = f"{patient_name_safe}_{visit_iso.replace('-','')}"
+
+try:
+    # if visit_iso is ISO string, parse it
+    visit_date_obj = datetime.fromisoformat(str(visit_iso).replace("Z", "")).date()
+except Exception:
+    # fallback to today's date (this will respect TEST_MODE if enabled)
+    visit_date_obj = get_today()
+
+visit_ddmmyyyy = visit_date_obj.strftime("%d%m%Y")
+
+base = f"{patient_name_safe}_{visit_ddmmyyyy}"
 out_dir = Path(OUTPUT_DIR)
 pdf_path  = out_dir / f"{base}.pdf"
+
 
 # render to temp DOCX, export to PDF, then delete the temp DOCX
 tmp_docx = render_docx_temp(TEMPLATE_PATH, ctx)
@@ -209,8 +230,9 @@ finally:
 
 st.subheader("Preview")
 if pdf_path.exists() and pdf_path.stat().st_size > 0:
-    for i, img in enumerate(preview_pdf_as_images(pdf_path), 1):
-        st.image(img, caption=f"Page {i}", use_container_width=True)
+    render_pdf_inline(pdf_path, height=820)
     st.success(f"SAVED PDF → {pdf_path}")
 else:
     st.warning("PDF not created. Check Microsoft Word is installed/activated and the template path is correct.")
+    
+   

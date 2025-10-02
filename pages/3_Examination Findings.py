@@ -2,10 +2,9 @@
 import streamlit as st
 import datetime
 from services import db_dummy
-from services.session_utils import apply_new_visit_fresh_state
+from services.date_utils import get_today, TEST_MODE
 
 
-apply_new_visit_fresh_state()
 
 st.set_page_config(page_title="Examination Findings", page_icon="🩺", layout="wide")
 
@@ -30,7 +29,7 @@ if not pid:
 
 # Load patient + existing sections for prefill
 # Load today's examination record from history (one per day)
-today_str = datetime.date.today().isoformat()
+today_str = get_today().isoformat()
 hist = db_dummy.get_exams(pid) or []
 today_rec = next((r for r in hist if r.get("date") == today_str), {})
 
@@ -171,7 +170,7 @@ with st.form("exam_save_form", clear_on_submit=False):
     submitted = st.form_submit_button("💾 Save Examination")
 
 if submitted:
-    today_str = datetime.date.today().isoformat()
+    today_str = get_today().isoformat()
     # today_str = st.session_state.get("today_override", date.today()).isoformat()
 
     hist = db_dummy.get_exams(pid) or []

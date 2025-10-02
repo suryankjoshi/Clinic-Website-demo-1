@@ -8,7 +8,7 @@ import uuid
 import datetime
 import re
 from typing import Optional, Literal, Dict, Any, List
-
+from services.date_utils import get_today, TEST_MODE
 # --- Paths / Constants ---
 DATA_DIR_PATIENTS = "data/patients"
 INDEX_PATH = "data/index.json"
@@ -29,9 +29,9 @@ os.makedirs(LISTS_DIR, exist_ok=True)
 # ======================================================================
 # Utils
 # ======================================================================
-def _now_iso() -> str:
-    return datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
 
+def today():
+    return  get_today().isoformat()
 def _slug(s: str) -> str:
     return (s or "").strip().lower()
 
@@ -139,7 +139,7 @@ def create_patient(demo: Dict[str, Any]) -> str:
         f"{_slug(demo.get('name', '')).replace(' ', '_')}_{dob.replace('-', '')}"
         if dob else f"{_slug(demo.get('name', '')).replace(' ', '_')}"
     )
-    now = _now_iso()
+    now = get_today().isoformat()
     doc = {
         "patient_id": pid,
         "human_id": human_id,
@@ -187,7 +187,7 @@ def update_demographics(patient_id: str, demo: Dict[str, Any]) -> bool:
                 doc["name_lc"] = _slug(demo["name"])
             else:
                 doc[k] = demo[k]
-    doc["updated_at"] = _now_iso()
+    doc["updated_at"] = today()
     _write_json(_patient_path(patient_id), doc)
 
     # update index entry
@@ -251,7 +251,7 @@ def create_visit(pid: str, visit: Dict[str, Any]) -> str:
     visit = dict(visit or {})
     visit.setdefault("pid", pid)
     visit.setdefault("visit_id", vid)
-    visit.setdefault("created_at", _now_iso())
+    visit.setdefault("created_at", today())
     visits[vid] = visit
     _write_visits(pid, visits)
     return vid
@@ -282,7 +282,7 @@ def save_section(patient_id: str, page: PageT, section: str, data: Any) -> bool:
     if page not in doc:
         doc[page] = {}
     doc[page][section] = data
-    doc["updated_at"] = _now_iso()
+    doc["updated_at"] = today()
     _write_json(_patient_path(patient_id), doc)
     return True
 
@@ -325,7 +325,7 @@ def add_exam(patient_id: str, record: Dict[str, Any]) -> bool:
     hist.append(record)
 
     doc["examination_history"] = hist
-    doc["updated_at"] = _now_iso()
+    doc["updated_at"] = today()
     _write_json(_patient_path(patient_id), doc)
     return True
 
@@ -392,9 +392,9 @@ def save_patient_meds(patient_id: str, meds_payload: Dict[str, Any]) -> None:
     doc["medications"] = {
         "items": items,
         "remarks": remarks,
-        "updated_at": _now_iso()
+        "updated_at": today()
     }
-    doc["updated_at"] = _now_iso()
+    doc["updated_at"] = today()
     _write_json(_patient_path(patient_id), doc)
     
 

@@ -1,0 +1,66 @@
+{
+  "patient_id": "f4456bf2-f0b1-4b91-a9cf-6a5651a3b3cc",
+  "human_id": "ss",
+  "name": "ss",
+  "name_lc": "ss",
+  "dob": null,
+  "age": {
+    "years": 0,
+    "months": 0,
+    "days": 0
+  },
+  "sex": "Male",
+  "weight": {
+    "kg": 0,
+    "g": 0
+  },
+  "height_cm": 0.0,
+  "head_circumference_cm": 0.0,
+  "created_at": "2025-10-02",
+  "examination_history": [
+    {
+      "date": "2025-10-02",
+      "symptoms": {
+        "cough": "",
+        "cold": ""
+      },
+      "symptoms_important": "ss",
+      "symptoms_extra": "ss",
+      "findings": {
+        "Pallor": ""
+      },
+      "findings_notes": "",
+      "investigations": {
+        "RFT": "",
+        "Electrolytes": "",
+        "Urine R/M": ""
+      },
+      "investigations_notes": "",
+      "results_text": "ss",
+      "medications": {
+        "items": [
+          {
+            "med": "syrup_dolo_200",
+            "dose_text": "",
+            "dosage_unit": "mg",
+            "frequency": "",
+            "duration_days": "",
+            "instructions": "",
+            "dosage_unit_sel": "mg"
+          },
+          {
+            "med": "tab_levocetirizine_5",
+            "dose_text": "",
+            "dosage_unit": "mg",
+            "frequency": "",
+            "duration_days": "",
+            "instructions": "",
+            "dosage_unit_sel": "mg"
+          }
+        ],
+        "remarks": "ss"
+      }
+    }
+  ],
+  "updated_at": "2025-10-02"
+}

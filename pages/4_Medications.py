@@ -3,10 +3,10 @@ import streamlit as st
 from typing import List, Dict, Any
 import re, datetime
 from services import db_dummy
-from services.session_utils import apply_new_visit_fresh_state
+from services.date_utils import get_today, TEST_MODE
 
 
-apply_new_visit_fresh_state()
+
 
 st.set_page_config(page_title="Medication", page_icon="💊", layout="wide")
 
@@ -65,8 +65,8 @@ st.title(f"Medication — Patient: {pid}")
 master_meds = db_dummy.list_meds()
 
 # Prefill from today's examination_history record
-today_str = datetime.date.today().isoformat()
-# today_str = st.session_state.get("today_override", date.today()).isoformat()
+# today_str = datetime.date.today().isoformat()
+today_str = get_today().isoformat()
 
 hist = db_dummy.get_exams(pid) or []
 today_rec = next((r for r in hist if r.get("date") == today_str), {})
@@ -174,7 +174,8 @@ remarks = st.text_area("Remarks (prints at end of prescription)", value=existing
 
 if st.button("💾 Save and go to Prescription"):
     # Merge medications into today's record (date-keyed overwrite, preserving other keys)
-    today_str = datetime.date.today().isoformat()
+    # today_str = datetime.date.today().isoformat()
+    today_str = get_today().isoformat()
     hist = db_dummy.get_exams(pid) or []
     base = next((r for r in hist if r.get("date") == today_str), {"date": today_str})
 

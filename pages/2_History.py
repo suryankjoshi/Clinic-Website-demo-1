@@ -5,9 +5,12 @@ from datetime import date, datetime
 
 import streamlit as st
 import fitz  # PyMuPDF
+from services.date_utils import get_today, TEST_MODE
+
 
 # ---------- CONFIG ----------
-OUTPUT_DIR    = Path(r"C:\Users\surya\Desktop\Clinic_Website_1\data\prescriptions")
+OUTPUT_DIR    = Path(r"C:\Users\surya\Desktop\Clinic_Website_1\out\prescriptions")
+
 PATIENTS_DIR  = Path("data/patients")
 PREVIEW_WIDTH_PX = 420
 NEXT_PAGE_SYMPTOMS = "pages/2_Symptoms.py"
@@ -101,7 +104,8 @@ with right:
 
 # New Visit button
 if st.button("New Visit", type="primary"):
-    today = date.today().isoformat()
+    # today = date.today().isoformat()
+    today= get_today().isoformat()
     new_visit = {
         "date": today,
         "symptoms": {},

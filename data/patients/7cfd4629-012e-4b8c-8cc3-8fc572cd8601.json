@@ -1,0 +1,66 @@
+{
+  "patient_id": "7cfd4629-012e-4b8c-8cc3-8fc572cd8601",
+  "human_id": "dd",
+  "name": "dd",
+  "name_lc": "dd",
+  "dob": null,
+  "age": {
+    "years": 0,
+    "months": 0,
+    "days": 0
+  },
+  "sex": "Male",
+  "weight": {
+    "kg": 0,
+    "g": 0
+  },
+  "height_cm": 0.0,
+  "head_circumference_cm": 0.0,
+  "created_at": "2025-10-02",
+  "examination_history": [
+    {
+      "date": "2025-10-02",
+      "symptoms": {
+        "fever": "",
+        "cough": ""
+      },
+      "symptoms_important": "dd",
+      "symptoms_extra": "dd",
+      "findings": {
+        "Afebrile": "",
+        "Pallor": ""
+      },
+      "findings_notes": "",
+      "investigations": {
+        "dede": "",
+        "d dimeer": ""
+      },
+      "investigations_notes": "",
+      "results_text": "",
+      "medications": {
+        "items": [
+          {
+            "med": "tab_dolo_625",
+            "dose_text": "",
+            "dosage_unit": "mg",
+            "frequency": "",
+            "duration_days": "",
+            "instructions": "",
+            "dosage_unit_sel": "mg"
+          },
+          {
+            "med": "syrup_dolo_200",
+            "dose_text": "",
+            "dosage_unit": "mg",
+            "frequency": "",
+            "duration_days": "",
+            "instructions": "",
+            "dosage_unit_sel": "mg"
+          }
+        ],
+        "remarks": "ddd"
+      }
+    }
+  ],
+  "updated_at": "2025-10-02"
+}

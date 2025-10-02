@@ -2,16 +2,16 @@
 import streamlit as st
 import datetime
 from services import db_dummy
-from services.session_utils import apply_new_visit_fresh_state
+from datetime import date
+import streamlit as st
+from services.date_utils import get_today, TEST_MODE
 
 
-apply_new_visit_fresh_state()
 
 st.set_page_config(page_title="Symptoms", page_icon="📝", layout="wide")
 
 # ---------- helpers ----------
-def now_iso():
-    return datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+
 
 def get_pid() -> str | None:
     qp = st.query_params
@@ -60,7 +60,9 @@ st.divider()
 
 # Prefill from existing (DICT schema: {symptom_key: note})
 # Prefill from today's record in history (not from doc["symptoms"])
-today_str = datetime.date.today().isoformat()
+# today_str = datetime.date.today().isoformat()
+today_str = get_today().isoformat()
+
 # today_str = st.session_state.get("today_override", date.today()).isoformat()
 
 hist = db_dummy.get_exams(pid) or []
@@ -153,11 +155,11 @@ with c1:
 with c2:
     next_btn = st.button("Save & Next → Examination")
 
-timestamp = now_iso()
+
 
 def do_save():
-    today_str = datetime.date.today().isoformat()
-    # today_str = st.session_state.get("today_override", date.today()).isoformat()
+    # today_str = datetime.date.today().isoformat()
+    today_str= get_today().isoformat()
     hist = db_dummy.get_exams(pid) or []
     base = next((r for r in hist if r.get("date") == today_str), {"date": today_str})
 
