@@ -5,7 +5,8 @@ from datetime import datetime
 import re
 import base64
 import streamlit as st
-
+import io
+import fitz  # PyMuPD
 from services.date_utils import get_today, TEST_MODE
 from services.db_adapter import get_patient, ensure_visit  # Firestore-backed adapter
 from services.storage_adapter import upload_prescription_pdf
@@ -44,12 +45,24 @@ def _kv_list_from_parent_children(symptoms: dict[str, list[str]] | None):
         out.append({"label": parent.replace("_"," ").title(), "value": child_txt})
     return out
 
-def render_pdf_from_storage(path: str, height: int = 700):
+# replace existing render_pdf_from_storage with this:
+def render_pdf_from_storage(path: str):
     blob = _bucket.blob(path)
     pdf_bytes = blob.download_as_bytes()
-    b64 = base64.b64encode(pdf_bytes).decode()
-    st.markdown(f'<iframe src="data:application/pdf;base64,{b64}#toolbar=1" width="100%" height="{height}px" style="border:none;"></iframe>', unsafe_allow_html=True)
-    st.download_button("Download PDF", data=pdf_bytes, file_name=path.split("/")[-1], mime="application/pdf")
+
+    # Render each page to PNG (works on iPad/Chrome reliably)
+    imgs = []
+    with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+        for page in doc:
+            pix = page.get_pixmap(dpi=144)  # crisp but lightweight
+            imgs.append(io.BytesIO(pix.tobytes("png")))
+
+    for i, img in enumerate(imgs, 1):
+        st.image(img, caption=f"Page {i}", use_column_width=True)
+
+    st.download_button("Download PDF", data=pdf_bytes,
+                       file_name=path.split("/")[-1], mime="application/pdf")
+
 
 def get_pid() -> str | None:
     return st.session_state.get("pid") or st.query_params.get("pid")
