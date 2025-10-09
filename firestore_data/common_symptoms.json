@@ -1,0 +1,114 @@
+[
+  {
+    "key": "fever",
+    "label": "Fever"
+  },
+  {
+    "key": "fever_with_chills",
+    "label": "Fever with chills"
+  },
+  {
+    "key": "cold_nasal_block",
+    "label": "Cold (nasal block)"
+  },
+  {
+    "key": "cold_runny_nose",
+    "label": "Cold (runny nose)"
+  },
+  {
+    "key": "noisy_breathing",
+    "label": "Noisy breathing"
+  },
+  {
+    "key": "cough_dry",
+    "label": "Cough (dry)"
+  },
+  {
+    "key": "cough_wheezing",
+    "label": "Cough (wheezing)"
+  },
+  {
+    "key": "cough_productive",
+    "label": "Cough (productive)"
+  },
+  {
+    "key": "cough_nocturnal",
+    "label": "Cough (nocturnal)"
+  },
+  {
+    "key": "loose_motions_watery",
+    "label": "Loose motions (watery)"
+  },
+  {
+    "key": "loose_motions_mucus",
+    "label": "Loose motions (mucus)"
+  },
+  {
+    "key": "loose_motions_green",
+    "label": "Loose motions (green)"
+  },
+  {
+    "key": "loose_motions_foul_smelling",
+    "label": "Loose motions (foul smelling)"
+  },
+  {
+    "key": "loose_motions_blood_stained",
+    "label": "Loose motions (blood stained)"
+  },
+  {
+    "key": "vomiting_greenish",
+    "label": "Vomiting (greenish)"
+  },
+  {
+    "key": "vomiting_food_particles",
+    "label": "Vomiting (food particles)"
+  },
+  {
+    "key": "vomiting_projectile",
+    "label": "Vomiting (projectile)"
+  },
+  {
+    "key": "newborn_fever",
+    "label": "Newborn: fever"
+  },
+  {
+    "key": "newborn_nasal_block",
+    "label": "Newborn: nasal block"
+  },
+  {
+    "key": "newborn_runny_nose",
+    "label": "Newborn: runny nose"
+  },
+  {
+    "key": "newborn_cough",
+    "label": "Newborn: cough"
+  },
+  {
+    "key": "newborn_refusal_for_feeds",
+    "label": "Newborn: refusal for feeds"
+  },
+  {
+    "key": "skin_rash_urticaria",
+    "label": "Skin rash: urticaria"
+  },
+  {
+    "key": "skin_rash_vesicular",
+    "label": "Skin rash: vesicular"
+  },
+  {
+    "key": "skin_rash_maculopapular",
+    "label": "Skin rash: maculopapular"
+  },
+  {
+    "key": "skin_rash_scabetic",
+    "label": "Skin rash: scabetic"
+  },
+  {
+    "key": "pallor",
+    "label": "Pallor"
+  },
+  {
+    "key": "rash_general",
+    "label": "Rash (general)"
+  }
+]

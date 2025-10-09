@@ -1,26 +1,23 @@
 # services/firebase_init.py
-import os
 import firebase_admin
 from firebase_admin import credentials, firestore, storage
 
-# Local dev: keep firebase_key.json in project root (and in .gitignore)
-KEY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "firebase_key.json")
-KEY_PATH = os.path.normpath(KEY_PATH)
+# 🔑 Path to your service account key file
+KEY_PATH = r"C:\Users\surya\Desktop\Clinic_Website_1\firebase_key.json"
 
-# CHANGE THIS to your bucket (from Firebase Storage > Files)
-FIREBASE_STORAGE_BUCKET = "YOUR_BUCKET.appspot.com"  # e.g., opd-website-xxxxx.appspot.com
-
-_app = None
-_db = None
-_bucket = None
+# 🔑 Your Firebase Storage bucket name (from Firebase Console → Storage)
+FIREBASE_STORAGE_BUCKET = "opd-website-5fbf2.firebasestorage.app" # change this
 
 def init_firebase():
-    global _app, _db, _bucket
-    if _app is None:
-        if not os.path.exists(KEY_PATH):
-            raise FileNotFoundError(f"firebase_key.json not found at {KEY_PATH}")
+    """
+    Initialize Firebase once and return Firestore + Storage clients.
+    Safe for Streamlit reloads.
+    """
+    # Only initialize once (avoid Streamlit rerun warnings)
+    if not firebase_admin._apps:
         cred = credentials.Certificate(KEY_PATH)
-        _app = firebase_admin.initialize_app(cred, {"storageBucket": FIREBASE_STORAGE_BUCKET})
-        _db = firestore.client()
-        _bucket = storage.bucket()  # uses the bucket set above
-    return _db, _bucket
+        firebase_admin.initialize_app(cred, {"storageBucket": FIREBASE_STORAGE_BUCKET})
+    
+    db = firestore.client()
+    bucket = storage.bucket()
+    return db, bucket

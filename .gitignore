@@ -1,0 +1,28 @@
+# venv & build
+.venv/
+__pycache__/
+*.pyc
+
+# local outputs & data dumps
+out/
+data/
+
+
+# secrets & creds
+secrets/
+secrets/*
+firebase_key.json
+service_account.json
+client_secret.json
+credentials.json
+token.json
+token.pickle
+*.pem
+*.p12
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+
+# OS/IDE
+.DS_Store
+.vscode/

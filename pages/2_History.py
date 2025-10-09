@@ -1,37 +1,26 @@
-# pages/2_History.py
-import io, os, json
-from pathlib import Path
+# pages/2_History.py — Firestore patient + visits, cloud PDF previews (2 per row, latest → earliest)
+
+import re
 from datetime import date, datetime
-
 import streamlit as st
-import fitz  # PyMuPDF
-from services.date_utils import get_today, TEST_MODE
 
+from services.date_utils import get_today, TEST_MODE
+from services.firebase_init import init_firebase
+from services.storage_adapter import get_prescription_url  # patients/{Name}/visits/{DDMMYYYY}/prescription/...
 
 # ---------- CONFIG ----------
-OUTPUT_DIR    = Path(r"C:\Users\surya\Desktop\Clinic_Website_1\out\prescriptions")
-
-PATIENTS_DIR  = Path("data/patients")
-PREVIEW_WIDTH_PX = 420
 NEXT_PAGE_SYMPTOMS = "pages/2_Symptoms.py"
+IFRAME_HEIGHT_PX = 560  # two previews per row
 # ----------------------------
 
 st.set_page_config(page_title="History", layout="wide")
 st.title("History")
 
+_db, _ = init_firebase()
 
-def _load_patient_by_pid() -> tuple[dict, str, Path]:
-    pid = st.session_state.get("pid") or st.query_params.get("pid")
-    if not pid:
-        st.error("No patient selected.")
-        st.stop()
-    p = PATIENTS_DIR / f"{pid}.json"
-    if not p.exists():
-        st.error(f"Patient JSON not found: {p}")
-        st.stop()
-    with p.open("r", encoding="utf-8") as f:
-        data = json.load(f)
-    return data, str(pid), p
+
+def _pid() -> str | None:
+    return st.session_state.get("pid") or st.query_params.get("pid")
 
 
 def _fmt_age_from_patient(p: dict, on_date: date | None = None) -> str:
@@ -39,75 +28,109 @@ def _fmt_age_from_patient(p: dict, on_date: date | None = None) -> str:
     dob = p.get("dob")
     if dob:
         try:
-            dob_d = datetime.fromisoformat(str(dob).replace("Z","")).date()
-            years = on_date.year - dob_d.year - ((on_date.month, on_date.day) < (dob_d.month, dob_d.day))
+            dob_d = datetime.fromisoformat(str(dob).replace("Z", "")).date()
+            years = on_date.year - dob_d.year - (
+                (on_date.month, on_date.day) < (dob_d.month, dob_d.day)
+            )
             months = (on_date.year - dob_d.year) * 12 + (on_date.month - dob_d.month) - (1 if on_date.day < dob_d.day else 0)
             if years > 0:
                 return f"{years}y {months % 12}m"
             return f"{months}m"
         except Exception:
-            pass
+            return ""
     return ""
 
 
 def _visit_sort_key(v: dict):
     s = str(v.get("date") or v.get("created_at") or "")
     try:
-        return datetime.fromisoformat(s.replace("Z",""))
+        return datetime.fromisoformat(s.replace("Z", ""))
     except Exception:
         return datetime.min
 
 
-def _get_latest_two_visits(p: dict):
-    hist = p.get("examination_history") or []
-    hist_sorted = sorted([h for h in hist if isinstance(h, dict)], key=_visit_sort_key, reverse=True)
-    latest = hist_sorted[0] if len(hist_sorted) >= 1 else None
-    second = hist_sorted[1] if len(hist_sorted) >= 2 else None
-    return latest, second
+def _ddmmyyyy_from_iso(s: str | None) -> str | None:
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(s).replace("Z", "")).date()
+        return dt.strftime("%d%m%Y")
+    except Exception:
+        raw = str(s).replace("-", "")
+        return raw if raw.isdigit() and len(raw) == 8 else None
 
 
-def _pdf_to_images(pdf_path: Path):
-    images = []
-    with fitz.open(str(pdf_path)) as pdf:
-        for page in pdf:
-            pix = page.get_pixmap(dpi=120)
-            images.append(io.BytesIO(pix.tobytes("png")))
-    return images
+def _render_pdf_url_inline(url: str, height: int | None = None):
+    h = height or IFRAME_HEIGHT_PX
+    st.markdown(
+        f"""
+        <iframe
+            src="{url}#toolbar=1&navpanes=1&scrollbar=1"
+            width="100%" height="{h}px" style="border:none;"
+        ></iframe>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
-# ========== PAGE ==========
-pdata, pid, ppath = _load_patient_by_pid()
+def _pairwise(lst, n=2):
+    for i in range(0, len(lst), n):
+        yield lst[i : i + n]
 
 
+# ========== LOAD PATIENT ==========
+pid = _pid()
+if not pid:
+    st.error("No patient selected.")
+    st.stop()
+
+pdoc = _db.collection("patients").document(pid).get()
+if not pdoc.exists:
+    st.error(f"Patient not found in Firestore: {pid}")
+    st.stop()
+pdata = pdoc.to_dict() or {}
+pname = pdata.get("name") or "patient"
 
 # Header
 left, right = st.columns([2, 3])
 with left:
-    st.markdown(f"**Name:** {pdata.get('name','')}  \n**Age:** {_fmt_age_from_patient(pdata)}  \n**PID:** {pid}")
+    st.markdown(
+        f"**Name:** {pdata.get('name','')}  \n**Age:** {_fmt_age_from_patient(pdata)}  \n**PID:** {pid}"
+    )
 
-# Prefill vitals from latest visit
-latest, second = _get_latest_two_visits(pdata)
+# ========== FETCH ALL VISITS (LATEST → EARLIEST) ==========
+visits_ref = _db.collection("patients").document(pid).collection("visits")
+visits_raw = []
+for d in visits_ref.stream():
+    v = d.to_dict() or {}
+    v["_id"] = d.id  # often DDMMYYYY
+    visits_raw.append(v)
+
+hist_sorted = sorted(visits_raw, key=_visit_sort_key, reverse=True)
+latest = hist_sorted[0] if hist_sorted else {}
+
+# Prefill vitals from latest visit (fallback to patient doc)
 pref_w = (latest or {}).get("weight") or pdata.get("weight") or {"kg": None, "g": None}
 pref_h = (latest or {}).get("height_cm") if (latest or {}).get("height_cm") is not None else pdata.get("height_cm")
 pref_hc = (latest or {}).get("head_circumference_cm") if (latest or {}).get("head_circumference_cm") is not None else pdata.get("head_circumference_cm")
 
 with right:
-    c1, c2, c3, c4 = st.columns([1,1,1,1])
+    c1, c2, c3, c4 = st.columns([1, 1, 1, 1])
     with c1:
-        wkg = st.number_input("Weight (kg)", value=float(pref_w.get("kg") or 0), step=0.1, format="%.1f")
+        wkg = st.number_input("Weight (kg)", value=float((pref_w or {}).get("kg") or 0), step=0.1, format="%.1f")
     with c2:
-        wg = st.number_input("Weight (g)", value=float(pref_w.get("g") or 0), step=10.0, format="%.0f")
+        wg = st.number_input("Weight (g)", value=float((pref_w or {}).get("g") or 0), step=10.0, format="%.0f")
     with c3:
         hcm = st.number_input("Height (cm)", value=float(pref_h or 0), step=0.5, format="%.1f")
     with c4:
         hccm = st.number_input("Head Circ (cm)", value=float(pref_hc or 0), step=0.5, format="%.1f")
 
-# New Visit button
+# ========== NEW VISIT ==========
 if st.button("New Visit", type="primary"):
-    # today = date.today().isoformat()
-    today= get_today().isoformat()
+    today_iso = get_today().isoformat()
+    visit_id = get_today().strftime("%d%m%Y")  # DDMMYYYY
     new_visit = {
-        "date": today,
+        "date": today_iso,
         "symptoms": {},
         "symptoms_important": "",
         "symptoms_extra": "",
@@ -120,37 +143,32 @@ if st.button("New Visit", type="primary"):
         "weight": {"kg": wkg, "g": wg},
         "height_cm": hcm,
         "head_circumference_cm": hccm,
+        "created_at": today_iso,
     }
-    hist = pdata.get("examination_history") or []
-    hist.append(new_visit)
-    pdata["examination_history"] = hist
-    with ppath.open("w", encoding="utf-8") as f:
-        json.dump(pdata, f, ensure_ascii=False, indent=2)
+    _db.collection("patients").document(pid).collection("visits").document(visit_id).set(new_visit, merge=True)
     st.session_state["pid"] = pid
     st.query_params["pid"] = pid
     st.switch_page(NEXT_PAGE_SYMPTOMS)
 
 st.divider()
 
-# Mini previews (latest and second latest) – use saved PDFs
-def _mini_preview_block(label: str, visit: dict | None):
-    if not visit:
-        st.info(f"No {label.lower()} visit found.")
-        return
-    vdate = visit.get("date") or "—"
-    try:
-        base = (pdata.get("name") or "patient").replace(" ", "_")
-        pdf_name = f"{base}_{vdate.replace('-','')}.pdf"
-        pdf_path = OUTPUT_DIR / pdf_name
-        st.markdown(f"**{label} visit:** {vdate}")
-        if pdf_path.exists():
-            for idx, img in enumerate(_pdf_to_images(pdf_path), 1):
-                st.image(img, caption=f"Page {idx}", width=PREVIEW_WIDTH_PX)
-        else:
-            st.warning(f"No saved PDF found at {pdf_path}")
-    except Exception as e:
-        st.warning(f"Preview failed: {e}")
+# ========== CLOUD PDF PREVIEWS FOR ALL VISITS (2 per row) ==========
+for row_idx, pair in enumerate(_pairwise(hist_sorted, 2), start=1):
+    cols = st.columns(2, gap="medium")
+    for col, visit in zip(cols, pair):
+        with col:
+            vdate_iso = visit.get("date")
+            ddmmyyyy = _ddmmyyyy_from_iso(vdate_iso)
+            st.markdown(f"**Visit:** {vdate_iso or '—'}")
 
-colA, colB = st.columns(2)
-with colA: _mini_preview_block("Latest", latest)
-with colB: _mini_preview_block("Second latest", second)
+            if not ddmmyyyy:
+                st.warning("Invalid visit date; cannot locate cloud PDF.")
+                continue
+
+            res = get_prescription_url(pname, ddmmyyyy, prefer="signed")
+            if not res:
+                st.warning("No prescription PDF found in cloud storage for this visit.")
+                continue
+
+            _render_pdf_url_inline(res.get("preferred") or res.get("public_url") or res.get("signed_url"))
+    st.divider()

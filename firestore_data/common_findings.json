@@ -1,0 +1,58 @@
+[
+  {
+    "key": "afebrile",
+    "label": "Afebrile"
+  },
+  {
+    "key": "pallor",
+    "label": "Pallor"
+  },
+  {
+    "key": "icterus",
+    "label": "Icterus"
+  },
+  {
+    "key": "cyanosis",
+    "label": "Cyanosis"
+  },
+  {
+    "key": "clubbing",
+    "label": "Clubbing"
+  },
+  {
+    "key": "lymphadenopathy",
+    "label": "Lymphadenopathy"
+  },
+  {
+    "key": "edema",
+    "label": "Edema"
+  },
+  {
+    "key": "dehydration",
+    "label": "Dehydration"
+  },
+  {
+    "key": "rs_clear",
+    "label": "RS: Clear"
+  },
+  {
+    "key": "cvs_s1_s2_normal",
+    "label": "CVS: S1 S2 normal"
+  },
+  {
+    "key": "pa_soft_non_tender",
+    "label": "PA: Soft, non-tender"
+  },
+  {
+    "key": "cns_normal_tone_power",
+    "label": "CNS: Normal tone/power"
+  },
+  {
+    "key": "ent_clear",
+    "label": "ENT: Clear"
+  },
+  {
+    "key": "skin_normal",
+    "label": "Skin: Normal"
+  }
+]

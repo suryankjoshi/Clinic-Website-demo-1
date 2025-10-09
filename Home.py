@@ -1,13 +1,12 @@
-# Home.py
+# Home.py  — Firestore-backed, preserves original UI/flow
 import streamlit as st
 import os, json, uuid, datetime
 from datetime import date, timedelta
 from services.date_utils import get_today, TEST_MODE
+from services.firebase_init import init_firebase
 
-# ====== CONFIG ======
-DATA_DIR = "data/patients"
-INDEX_PATH = "data/index.json"
-os.makedirs(DATA_DIR, exist_ok=True)
+# ====== FIREBASE ======
+db, _bucket = init_firebase()
 
 # ====== UTIL ======
 def slug_name(name: str) -> str:
@@ -17,17 +16,12 @@ def compute_dob_from_age(y: int, m: int, d: int) -> str | None:
     y = int(y or 0); m = int(m or 0); d = int(d or 0)
     if y == 0 and m == 0 and d == 0:
         return None
-    # Work with a date object (not string) for arithmetic
     ref = get_today()
-    # subtract days
     ref = ref - timedelta(days=d)
-    # subtract months safely
     month = ref.month - m
     year = ref.year + (month - 1) // 12
     month = (month - 1) % 12 + 1
-    # subtract years
     year -= y
-    # clamp day for resulting month/year
     day = min(
         ref.day,
         [
@@ -43,61 +37,68 @@ def compute_dob_from_age(y: int, m: int, d: int) -> str | None:
         return None
 
 def today_date():
-    # unified "today" (respects test override)
     return get_today().isoformat()
 
-def load_index() -> list[dict]:
-    if not os.path.exists(INDEX_PATH):
-        return []
-    try:
-        with open(INDEX_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return []
+# ====== Firestore equivalents for dummy-index functions ======
+def write_patient_doc(doc: dict):
+    """Create/update patient in Firestore. Doc ID = doc['patient_id'] (uuid) to preserve your flow."""
+    pid = doc["patient_id"]
+    db.collection("patients").document(pid).set(doc, merge=True)
 
-def save_index(entries: list[dict]):
-    os.makedirs(os.path.dirname(INDEX_PATH), exist_ok=True)
-    with open(INDEX_PATH, "w", encoding="utf-8") as f:
-        json.dump(entries, f, ensure_ascii=False, indent=2)
+def read_patient_doc(pid: str) -> dict | None:
+    snap = db.collection("patients").document(pid).get()
+    if not snap.exists:
+        return None
+    data = snap.to_dict() or {}
+    data.setdefault("patient_id", snap.id)  # ensure field exists
+    return data
 
-def index_add(entry: dict):
-    idx = load_index()
-    idx.append(entry)
-    save_index(idx)
+def find_existing_by_name_dob(name_lc: str, dob: str | None):
+    """Duplicate check: exact match on name_lc AND dob (your original logic)."""
+    if dob is None:
+        return None
+    q = (
+        db.collection("patients")
+        .where("name_lc", "==", name_lc)
+        .where("dob", "==", dob)
+        .limit(1)
+        .stream()
+    )
+    for doc in q:
+        d = doc.to_dict() or {}
+        d["patient_id"] = doc.id
+        return d
+    return None
 
 def search_index_by_name(q: str, limit=10) -> list[dict]:
+    """
+    Prefix search on name_lc using order_by + start_at/end_at.
+    (Original 'substring anywhere' isn't supported by Firestore; this is the closest without extra indexes.)
+    """
     q = slug_name(q)
     if not q:
         return []
-    idx = load_index()
-    hits = [e for e in idx if q in e.get("name_lc", "")]
-    return hits[:limit]
+    # Requires a single-field index on name_lc (Firestore builds it automatically on first query).
+    docs = (
+        db.collection("patients")
+        .order_by("name_lc")
+        .start_at({u"name_lc": q})
+        .end_at({u"name_lc": q + u"\uf8ff"})
+        .limit(limit)
+        .stream()
+    )
+    out = []
+    for d in docs:
+        data = d.to_dict() or {}
+        data["patient_id"] = d.id
+        out.append(data)
+    return out
 
-def write_patient_doc(doc: dict):
-    pid = doc["patient_id"]
-    path = os.path.join(DATA_DIR, f"{pid}.json")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
-
-def read_patient_doc(pid: str) -> dict | None:
-    path = os.path.join(DATA_DIR, f"{pid}.json")
-    if not os.path.exists(path):
-        return None
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-def find_existing_by_name_dob(name_lc: str, dob: str | None):
-    if dob is None:
-        return None
-    for e in load_index():
-        if e.get("name_lc") == name_lc and e.get("dob") == dob:
-            return e
-    return None
-
+# ====== Navigation (unchanged) ======
 def goto_symptoms(pid: str):
-    st.session_state["pid"] = pid            # fallback
-    st.query_params["pid"] = pid             # URL param
-    st.switch_page("pages/2_Symptoms.py")    # redirect
+    st.session_state["pid"] = pid
+    st.query_params["pid"] = pid
+    st.switch_page("pages/2_Symptoms.py")
 
 def goto_history(pid: str):
     st.session_state["pid"] = pid
@@ -108,7 +109,7 @@ def goto_history(pid: str):
 st.set_page_config(page_title="Home", page_icon="🏠", layout="wide")
 st.title("Home")
 
-# picker shows current override (or real today)
+# Working date override (unchanged)
 if TEST_MODE:
     pick = st.date_input("Working date", value=st.session_state.get("today_override", get_today()))
     if st.button("Use this date"):
@@ -150,11 +151,13 @@ with left:
                     del st.session_state[k]
             st.rerun()
 
-    # --- Save flow ---
+    # --- Save flow (now writes to Firestore) ---
     if save_btn:
         name_lc = slug_name(name)
-        dob = compute_dob_from_age(age_y, age_m, age_d)
+        dob = compute_dob_from_age(age_y, age_m, age_d)   # you already use this
         now = today_date()
+
+        # Keep UUID patient_id to preserve your flow
         pid = str(uuid.uuid4())
         human_slug = slug_name(name).replace(" ", "_")
         human_id = f"{human_slug}_{dob.replace('-', '')}" if dob else f"{human_slug}"
@@ -175,26 +178,21 @@ with left:
 
         existing = find_existing_by_name_dob(name_lc, dob)
         if existing:
+            # mirror your original behavior: stash dialog state
             st.session_state.dup_pending = {"existing_pid": existing["patient_id"], "new_doc": new_doc}
         else:
-            # save & go
+            # Firestore create
             write_patient_doc(new_doc)
-            index_add({
-                "patient_id": pid,
-                "name": new_doc["name"],
-                "name_lc": new_doc["name_lc"],
-                "dob": new_doc["dob"],
-                "age": new_doc["age"]
-            })
+            # (No local index.json; search now uses Firestore prefix query on name_lc)
             goto_symptoms(pid)
 
-# ====== Duplicate modal ======
+# ====== Duplicate modal (preserved) ======
 if st.session_state.get("dup_pending"):
     @st.dialog("Patient already exists")
     def dup_dialog():
         dp = st.session_state.dup_pending
         ex = read_patient_doc(dp["existing_pid"])
-        exd = ex or {}  # guard None
+        exd = ex or {}
 
         st.write("A patient with the **same name & DOB** was found.")
         st.markdown(f"- Existing: **{exd.get('name','')}**  | Age: {exd.get('age',{})}")
@@ -205,25 +203,18 @@ if st.session_state.get("dup_pending"):
             if st.button("Open existing"):
                 pid = dp["existing_pid"]
                 st.session_state.dup_pending = None
-                goto_history(pid)   # go to History for existing
+                goto_history(pid)
 
         with c2:
             if st.button("Create new anyway", type="primary"):
                 doc = dp["new_doc"]
                 write_patient_doc(doc)
-                index_add({
-                    "patient_id": doc["patient_id"],
-                    "name": doc["name"],
-                    "name_lc": doc["name_lc"],
-                    "dob": doc["dob"],
-                    "age": doc["age"]
-                })
                 st.session_state.dup_pending = None
                 goto_symptoms(doc["patient_id"])
 
     dup_dialog()
 
-# ====== Right: Search Existing ======
+# ====== Right: Search Existing (now Firestore-backed) ======
 with right:
     st.subheader("Search Existing")
     q = st.text_input("Search by name…", key="search_q", label_visibility="collapsed", placeholder="Search by name…")
@@ -239,7 +230,7 @@ with right:
             with c1:
                 st.markdown(f"**{item.get('name','')}**")
             with c2:
-                a = item.get("age", {})
+                a = item.get("age", {}) or {}
                 st.markdown(f"Age: {a.get('years',0)}y {a.get('months',0)}m {a.get('days',0)}d")
             if st.button("Open History", key=f"open_{item['patient_id']}"):
                 goto_history(item["patient_id"])

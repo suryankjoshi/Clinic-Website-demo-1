@@ -2,7 +2,7 @@
 from datetime import date
 import streamlit as st
 
-TEST_MODE = False # flip here only
+TEST_MODE = True # flip here only
 
 def get_today():
     """Return the working 'today' date (overridable in test mode)."""

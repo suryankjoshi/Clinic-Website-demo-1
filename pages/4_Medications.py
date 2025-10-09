@@ -1,14 +1,57 @@
-# pages/4_Medications.py — save meds into today's examination_history entry (merge-only)
+# pages/4_Medications.py — Firestore version
 import streamlit as st
 from typing import List, Dict, Any
-import re, datetime
-from services import db_dummy
+import re
 from services.date_utils import get_today, TEST_MODE
-
-
-
+from services.db_adapter import ensure_visit, save_visit, get_patient
+from services.firebase_init import init_firebase
 
 st.set_page_config(page_title="Medication", page_icon="💊", layout="wide")
+
+# ---------- Firestore master list helpers ----------
+_db, _ = init_firebase()
+
+from functools import lru_cache
+
+ALLOWED_RX_KEYS = {
+    "med", "dose_text", "dosage_unit", "frequency",
+    "duration_days", "instructions", "dosage_unit_sel"
+}
+
+def _sanitize_item(it: dict) -> dict:
+    return {k: (it.get(k) or "") for k in ALLOWED_RX_KEYS}
+
+
+@lru_cache(maxsize=1)
+def _med_label_map() -> dict:
+    m = {}
+    for d in _db.collection("common_meds").stream():
+        doc = d.to_dict() or {}
+        k = (doc.get("key") or d.id or "").strip()
+        v = (doc.get("label") or "").strip()
+        if k and v:
+            m[k] = v
+    return m
+
+def label_for_key(k: str) -> str:
+    if not k: return ""
+    return _med_label_map().get(k, k.replace("_", " ").title())
+
+def list_meds_fs() -> List[str]:
+    docs = _db.collection("common_meds").order_by("key").stream()
+    out = []
+    for d in docs:
+        data = d.to_dict() or {}
+        key = (data.get("key") or d.id).strip()
+        out.append(key)
+    return out
+
+def add_med_fs(key: str) -> bool:
+    try:
+        _db.collection("common_meds").document(key).set({"key": key}, merge=True)
+        return True
+    except Exception:
+        return False
 
 # ---------- helpers ----------
 def get_pid() -> str | None:
@@ -59,19 +102,18 @@ if not pid:
     st.error("No patient selected.")
     st.stop()
 
-st.title(f"Medication — Patient: {pid}")
+# optional: show patient name
+pdoc = get_patient(pid) or {}
+st.title(f"Medication — Patient: {pdoc.get('name','')}")
 
-# Load master list
-master_meds = db_dummy.list_meds()
+# Load master list (Firestore)
+master_meds = list_meds_fs()
 
-# Prefill from today's examination_history record
-# today_str = datetime.date.today().isoformat()
-today_str = get_today().isoformat()
+# Prefill from today’s visit
+visit_id = get_today().strftime("%d%m%Y")
+visit = ensure_visit(pid, visit_id, defaults={"date": get_today().isoformat()})
 
-hist = db_dummy.get_exams(pid) or []
-today_rec = next((r for r in hist if r.get("date") == today_str), {})
-
-existing_bundle = today_rec.get("medications", {}) if isinstance(today_rec.get("medications", {}), dict) else {}
+existing_bundle = visit.get("medications", {}) if isinstance(visit.get("medications", {}), dict) else {}
 existing_items: List[Dict[str, Any]] = existing_bundle.get("items", [])
 existing_map = {it.get("med"): it for it in existing_items if isinstance(it, dict)}
 existing_remarks = existing_bundle.get("remarks", "")
@@ -109,7 +151,8 @@ for med in filtered:
         c1, c2, c3, c4, c5 = st.columns([4, 2, 1.2, 2, 2])
 
         with c1:
-            chk = st.checkbox(pretty(med), key=f"chk_{med}", value=checked_default)
+            chk = st.checkbox(label_for_key(med), key=f"chk_{med}", value=checked_default)
+
 
         if chk:
             if med not in st.session_state.selected_meds:
@@ -133,15 +176,17 @@ for med in filtered:
             with instr_col:
                 instr = st.text_area("Special instructions", value=old.get("instructions", ""), key=f"instr_{med}", height=70, placeholder="e.g., after food / at bedtime / avoid driving")
 
-            payload_items.append({
-                "med": med,
+            label = label_for_key(med)
+            payload_items.append(_sanitize_item({
+                "med": label,
                 "dose_text": dose_text,
                 "dosage_unit": sel_unit,
                 "frequency": freq_val,
                 "duration_days": dur_val,
                 "instructions": instr.strip(),
-                "dosage_unit_sel": sel_unit,  # legacy
-            })
+                "dosage_unit_sel": sel_unit,
+            }))
+
 
             st.markdown("---")
         else:
@@ -160,7 +205,7 @@ with st.form("add_med_form", clear_on_submit=True):
         if not re.match(r"^[^_]+_[^_]+_[^_]+$", new_med.strip()):
             st.error("Use pattern: formulation_brand_strength (exactly two underscores).")
         else:
-            ok = db_dummy.add_med(new_med.strip())
+            ok = add_med_fs(new_med.strip())
             if ok:
                 st.success(f"Added: {new_med.strip()}")
                 st.rerun()
@@ -172,21 +217,29 @@ st.divider()
 # ---------- Remarks + Save ----------
 remarks = st.text_area("Remarks (prints at end of prescription)", value=existing_remarks, height=100, key="remarks_box")
 
-if st.button("💾 Save and go to Prescription"):
-    # Merge medications into today's record (date-keyed overwrite, preserving other keys)
-    # today_str = datetime.date.today().isoformat()
-    today_str = get_today().isoformat()
-    hist = db_dummy.get_exams(pid) or []
-    base = next((r for r in hist if r.get("date") == today_str), {"date": today_str})
-
-    base["medications"] = {
-        "items": st.session_state.get("rx_meds", []),
-        "remarks": remarks.strip(),
+def _sanitize_item(it: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "med": it.get("med", ""),                      # label only
+        "dose_text": it.get("dose_text", ""),
+        "dosage_unit": it.get("dosage_unit", ""),
+        "frequency": it.get("frequency", ""),
+        "duration_days": it.get("duration_days", ""),
+        "instructions": it.get("instructions", "").strip(),
+        "dosage_unit_sel": it.get("dosage_unit_sel", ""),
     }
 
-    db_dummy.add_exam(pid, base)  # overwrites only this date with merged base
+if st.button("💾 Save and go to Prescription"):
+    clean_items = [_sanitize_item(x) for x in st.session_state.get("rx_meds", [])]
 
-    # carry context and redirect
+    patch = {
+        "date": get_today().isoformat(),
+        "medications": {
+            "items": clean_items,          # ← only allowed fields
+            "remarks": remarks.strip(),
+        }
+    }
+    save_visit(pid, visit_id, patch)      # ensure this performs a full overwrite of 'medications'
     st.session_state["pid"] = pid
     st.query_params["pid"] = pid
     st.switch_page("pages/5_Prescription.py")
+

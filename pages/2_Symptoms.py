@@ -1,17 +1,57 @@
-# pages/2_Symptoms.py
+# pages/2_Symptoms.py — parent → [subtypes], one note per parent
 import streamlit as st
-import datetime
-from services import db_dummy
-from datetime import date
-import streamlit as st
-from services.date_utils import get_today, TEST_MODE
-
-
+from services.date_utils import get_today
+from services.db_adapter import get_patient, ensure_visit, save_visit
+from services.firebase_init import init_firebase
 
 st.set_page_config(page_title="Symptoms", page_icon="📝", layout="wide")
 
-# ---------- helpers ----------
+# ---------- Firestore helpers ----------
+_db, _ = init_firebase()
 
+def fetch_common_symptoms_full() -> list[dict]:
+    docs = _db.collection("common_symptoms").stream()
+    out = []
+    for d in docs:
+        data = d.to_dict() or {}
+        key = (data.get("key") or d.id).strip()
+        label = data.get("label") or key.replace("_", " ").title()
+        out.append({"key": key, "label": label})
+    return out
+
+def group_parents(items: list[dict]) -> dict:
+    """
+    Group by first token before '_' as parent.
+    Standalone items become parents with no subtypes.
+    Returns:
+      { parent_key: {
+          "parent_label": "...",
+          "subtypes": [{"key": full_key, "child": child_key, "label": label}, ...]  # child= part after 'parent_'
+        }}
+    """
+    buckets = {}
+    for it in items:
+        k = it["key"]
+        first, *rest = k.split("_", 1)
+        parent = first if rest else k
+        buckets.setdefault(parent, []).append(it)
+
+    grouped = {}
+    for parent, arr in buckets.items():
+        subs = []
+        for it in arr:
+            full = it["key"]
+            if full == parent:  # ignore explicit parent doc if it exists
+                continue
+            child = full[len(parent)+1:] if full.startswith(parent + "_") else full
+            child_label = child.replace("_", " ").title()
+            subs.append({"key": it["key"], "child": child, "label": child_label})
+        subs.sort(key=lambda x: x["label"].lower())
+        grouped[parent] = {
+            "parent_label": parent.replace("_", " ").title(),
+            "subtypes": subs  # could be empty (standalone parent)
+        }
+    return grouped
 
 def get_pid() -> str | None:
     qp = st.query_params
@@ -19,157 +59,128 @@ def get_pid() -> str | None:
         return qp["pid"]
     return st.session_state.get("pid")
 
-def load_existing(patient_id: str):
-    doc = db_dummy.get_patient(patient_id)
-    if not doc:
-        return None, {}
-    return doc, (doc.get("symptoms") or {})
-
 def goto_examination(pid: str):
     st.session_state["pid"] = pid
     st.query_params["pid"] = pid
     st.switch_page("pages/3_Examination Findings.py")
 
-def slug_symptom(label: str) -> str:
-    return "_".join(label.strip().lower().split())
-
-def pretty(label_key: str) -> str:
-    return label_key.replace("_", " ").title()
+def today_ddmmyyyy() -> str:
+    return get_today().strftime("%d%m%Y")
 
 # ---------- page ----------
 pid = get_pid()
 if not pid:
-    st.error("No patient selected. Open this page from Home after choosing/creating a patient.")
+    st.error("No patient selected. Open this page from Home.")
     st.stop()
 
-doc, existing = load_existing(pid)
-if doc is None:
+patient = get_patient(pid)
+if patient is None:
     st.error("Patient not found.")
     st.stop()
 
-# Header
 left, right = st.columns([3, 2])
-with left:
-    st.title("Symptoms")
+with left: st.title("Symptoms")
 with right:
-    st.metric("Patient", doc.get("name", ""))
-    a = doc.get("age", {"years": 0, "months": 0, "days": 0})
+    st.metric("Patient", patient.get("name", ""))
+    a = patient.get("age", {}) or {}
     st.caption(f"Age: {a.get('years',0)}y {a.get('months',0)}m {a.get('days',0)}d")
 
 st.divider()
 
-# Prefill from existing (DICT schema: {symptom_key: note})
-# Prefill from today's record in history (not from doc["symptoms"])
-# today_str = datetime.date.today().isoformat()
-today_str = get_today().isoformat()
+visit_id = today_ddmmyyyy()
+visit = ensure_visit(pid, visit_id, defaults={"date": get_today().isoformat()})
 
-# today_str = st.session_state.get("today_override", date.today()).isoformat()
+# Prefill: new schema
+pref_parent_to_children: dict = visit.get("symptoms") or {}          # { parent: [child1, child2] }
+pref_parent_notes: dict = visit.get("symptoms_notes") or {}          # { parent: "note" }
 
-hist = db_dummy.get_exams(pid) or []
-today_rec = next((r for r in hist if r.get("date") == today_str), {})
+# Load and group master list
+items = fetch_common_symptoms_full()
+groups = group_parents(items)
 
-selected_dict = today_rec.get("symptoms", {}) if isinstance(today_rec.get("symptoms", {}), dict) else {}
-pref_selected = list(selected_dict.keys())
-pref_notes_map = selected_dict
+st.markdown("### Select symptoms (parent shows subtypes). One note per parent.")
+parent_to_children: dict[str, list[str]] = {}
+parent_notes: dict[str, str] = {}
 
-pref_important = today_rec.get("symptoms_important", "")
-pref_extra = today_rec.get("symptoms_extra", "")
+for parent, info in sorted(groups.items(), key=lambda kv: kv[1]["parent_label"].lower()):
+    parent_label = info["parent_label"]
+    subtypes = info["subtypes"]  # list of {"key": full, "child": child, "label": label}
 
+    # Was this parent previously selected?
+    pre_children = set(pref_parent_to_children.get(parent, []))
 
-# Load editable symptoms list from wrappers (JSON is the only source of truth)
-COMMON_SYMPTOMS = db_dummy.get_common_symptoms()
+    # Parent checkbox: on if any child was saved OR (for standalone) if parent itself saved with empty list
+    parent_checked_default = len(pre_children) > 0 or (parent in pref_parent_to_children and len(pref_parent_to_children[parent]) == 0)
+    parent_on = st.checkbox(parent_label, key=f"cb_parent_{parent}", value=parent_checked_default)
 
-# --- Checklist with per-item note boxes ---
-st.markdown("### Common Symptoms")
+    if not parent_on:
+        continue
 
-selected_map = {}
-for key in COMMON_SYMPTOMS:
-    label = pretty(key)
-    col_cb, col_note = st.columns([1, 3])
-    with col_cb:
-        checked = st.checkbox(label, key=f"cb_{key}", value=(key in pref_selected))
-    with col_note:
-        note_val = ""
-        if checked:
-            note_val = st.text_input(
-                f"Note for {label}",
-                value=pref_notes_map.get(key, ""),
-                key=f"note_{key}",
-                label_visibility="collapsed",
-            )
-    if checked:
-        selected_map[key] = note_val
+    chosen_children: list[str] = []
 
-# --- Add Symptom (uses db_dummy wrappers) ---
-st.markdown("#### Add Symptom")
-
-if "show_add_symptom" not in st.session_state:
-    st.session_state.show_add_symptom = False
-if "new_symptom_text" not in st.session_state:
-    st.session_state.new_symptom_text = ""
-
-row = st.columns([6, 1])
-with row[1]:
-    if not st.session_state.show_add_symptom:
-        if st.button("➕ Add Symptom", use_container_width=True):
-            st.session_state.show_add_symptom = True
-            st.rerun()
+    if subtypes:
+        st.caption(f"Subtypes for {parent_label}")
+        cols = st.columns(2) if len(subtypes) > 1 else [st.container()]
+        for i, s in enumerate(subtypes):
+            with cols[i % len(cols)]:
+                # Default checked only if previously saved
+                default_sel = (s["child"] in pre_children)
+                child_label = s["child"].replace("_", " ").title()
+                sel = st.checkbox(child_label, key=f"cb_child_{s['key']}", value=default_sel)
+                if sel:
+                    chosen_children.append(s["child"])
     else:
-        with st.container(border=True):
-            st.session_state.new_symptom_text = st.text_input(
-                "New symptom",
-                value=st.session_state.new_symptom_text,
-                key="new_symptom_text_input",
-                placeholder="e.g., Neck pain",
-            )
-            c_add, c_cancel = st.columns(2)
-            if c_add.button("Add", key="btn_add_symptom"):
-                label = st.session_state.new_symptom_text
-                if not label or not label.strip():
-                    st.warning("Enter a symptom name.")
-                else:
-                    key = slug_symptom(label)
-                    if key in COMMON_SYMPTOMS:
-                        st.info(f"{pretty(key)} already exists.")
-                    else:
-                        db_dummy.add_common_symptom(key)
-                        st.success(f"Added: {pretty(key)}")
-                        st.session_state.new_symptom_text = ""
-                        st.session_state.show_add_symptom = False
-                        st.rerun()
-            if c_cancel.button("Cancel", key="btn_cancel_symptom"):
-                st.session_state.new_symptom_text = ""
-                st.session_state.show_add_symptom = False
-                st.rerun()
+        # Standalone parent: selecting parent means an empty list of children
+        chosen_children = []
 
+    # One note per parent; prefill from saved notes
+    note_val = st.text_area(
+        f"Note — {parent_label}",
+        value=pref_parent_notes.get(parent, ""),
+        key=f"note_parent_{parent}",
+        height=80,
+    )
+
+    parent_to_children[parent] = chosen_children
+    parent_notes[parent] = note_val
+
+# Important / Extra (unchanged)
 st.markdown("### Important past information")
-important_past_info = st.text_area(" ", value=pref_important, key="important_past_info", height=120, label_visibility="collapsed")
+important_past_info = st.text_area(
+    " ",
+    value=visit.get("symptoms_important", "") or "",
+    key="important_past_info",
+    height=120,
+    label_visibility="collapsed",
+)
 
 st.markdown("### Extra notes")
-extra_notes = st.text_area("  ", value=pref_extra, key="extra_notes", height=140, label_visibility="collapsed")
+extra_notes = st.text_area(
+    "  ",
+    value=visit.get("symptoms_extra", "") or "",
+    key="extra_notes",
+    height=140,
+    label_visibility="collapsed",
+)
 
-# Buttons
 c1, c2 = st.columns([2, 2])
 with c1:
     save_btn = st.button("Save", type="primary")
 with c2:
     next_btn = st.button("Save & Next → Examination")
 
-
-
 def do_save():
-    # today_str = datetime.date.today().isoformat()
-    today_str= get_today().isoformat()
-    hist = db_dummy.get_exams(pid) or []
-    base = next((r for r in hist if r.get("date") == today_str), {"date": today_str})
-
-    # Update ONLY the symptoms-related fields
-    base["symptoms"] = selected_map
-    base["symptoms_important"] = important_past_info.strip()
-    base["symptoms_extra"] = extra_notes.strip()
-
-    db_dummy.add_exam(pid, base)  # date-keyed overwrite (merged)
-
+    patch = {
+        "date": get_today().isoformat(),
+        # Clean format:
+        #   symptoms:       { parent: ["child1","child2"] }
+        #   symptoms_notes: { parent: "note" }
+        "symptoms": parent_to_children,
+        "symptoms_notes": parent_notes,
+        "symptoms_important": (important_past_info or "").strip(),
+        "symptoms_extra": (extra_notes or "").strip(),
+    }
+    save_visit(pid, visit_id, patch)
 
 if save_btn:
     do_save()

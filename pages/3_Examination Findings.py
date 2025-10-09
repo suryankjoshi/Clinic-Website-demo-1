@@ -1,14 +1,32 @@
-# pages/3_Examination_Findings.py
+# pages/3_Examination Findings.py  — Firestore version
 import streamlit as st
-import datetime
-from services import db_dummy
 from services.date_utils import get_today, TEST_MODE
-
-
+from services.db_adapter import get_patient, ensure_visit, save_visit
+from services.firebase_init import init_firebase
 
 st.set_page_config(page_title="Examination Findings", page_icon="🩺", layout="wide")
 
-# ================= helpers =================
+# ===== Firestore helpers (master lists) =====
+_db, _ = init_firebase()
+
+def fetch_common_findings() -> list[str]:
+    docs = _db.collection("common_findings").order_by("key").stream()
+    return [ (d.to_dict().get("key") or d.id) for d in docs ]
+
+def add_common_finding(label: str):
+    key = "".join(ch if ch.isalnum() else "_" for ch in label.strip().lower())[:50]
+    _db.collection("common_findings").document(key).set({"key": key, "label": label.strip()}, merge=True)
+
+def fetch_common_investigations() -> list[str]:
+    docs = _db.collection("common_investigations").order_by("key").stream()
+    return [ (d.to_dict().get("key") or d.id) for d in docs ]
+
+def add_common_investigation(label: str):
+    key = "".join(ch if ch.isalnum() else "_" for ch in label.strip().lower())[:50]
+    _db.collection("common_investigations").document(key).set({"key": key, "label": label.strip()}, merge=True)
+
+def sanitize_key(s: str) -> str:
+    return "".join(ch if ch.isalnum() else "_" for ch in s)[:50]
 
 def get_pid() -> str | None:
     qp = st.query_params
@@ -16,10 +34,15 @@ def get_pid() -> str | None:
         return qp["pid"]
     return st.session_state.get("pid")
 
-def sanitize_key(s: str) -> str:
-    return "".join(ch if ch.isalnum() else "_" for ch in s)[:50]
+def goto_meds(pid: str):
+    st.session_state["pid"] = pid
+    st.query_params["pid"] = pid
+    st.switch_page("pages/4_Medications.py")
 
-# ================= page =================
+def today_ddmmyyyy() -> str:
+    return get_today().strftime("%d%m%Y")
+
+# ===== Page =====
 st.title("Examination Findings")
 
 pid = get_pid()
@@ -27,31 +50,32 @@ if not pid:
     st.error("No patient selected. (Missing pid)")
     st.stop()
 
-# Load patient + existing sections for prefill
-# Load today's examination record from history (one per day)
-today_str = get_today().isoformat()
-hist = db_dummy.get_exams(pid) or []
-today_rec = next((r for r in hist if r.get("date") == today_str), {})
+patient = get_patient(pid)
+if patient is None:
+    st.error("Patient not found.")
+    st.stop()
 
-# Prefill maps/text from today's record
-pref_findings_map = today_rec.get("findings", {}) if isinstance(today_rec.get("findings", {}), dict) else {}
-pref_findings_additional = today_rec.get("findings_notes", "")
+# Load today’s visit & prefill
+visit_id = today_ddmmyyyy()
+visit = ensure_visit(pid, visit_id, defaults={"date": get_today().isoformat()})
 
-pref_inv_map = today_rec.get("investigations", {}) if isinstance(today_rec.get("investigations", {}), dict) else {}
-pref_inv_additional = today_rec.get("investigations_notes", "")
-pref_results_txt = today_rec.get("results_text", "")
+pref_findings_map = visit.get("findings", {}) if isinstance(visit.get("findings", {}), dict) else {}
+pref_findings_additional = visit.get("findings_notes", "") or ""
 
+pref_inv_map = visit.get("investigations", {}) if isinstance(visit.get("investigations", {}), dict) else {}
+pref_inv_additional = visit.get("investigations_notes", "") or ""
+pref_results_txt = visit.get("results_text", "") or ""
 
 # ---------- FINDINGS ----------
 st.subheader("Examination Findings")
 
-COMMON_FINDINGS = db_dummy.get_common_findings()
+COMMON_FINDINGS = fetch_common_findings()
 findings_map = {}
 
 for i, f in enumerate(COMMON_FINDINGS):
     col_chk, col_note = st.columns([1.2, 3.8])
     k_chk, k_note = f"chk_find_{sanitize_key(f)}_{i}", f"note_find_{sanitize_key(f)}_{i}"
-    checked = col_chk.checkbox(f, value=(f in pref_findings_map), key=k_chk)
+    checked = col_chk.checkbox(f.replace("_", " ").title(), value=(f in pref_findings_map), key=k_chk)
     if checked:
         default_note = pref_findings_map.get(f, "")
         note = col_note.text_input("Note", value=default_note, key=k_note, placeholder="Add detail for this finding…")
@@ -66,7 +90,7 @@ findings_notes = st.text_area(
     height=100
 )
 
-# add finding (toggle panel) — uses db_dummy wrappers
+# add finding
 if "show_add_find" not in st.session_state:
     st.session_state.show_add_find = False
 if "new_find_text" not in st.session_state:
@@ -81,14 +105,13 @@ with add_find_row[1]:
     else:
         with st.container(border=True):
             st.session_state.new_find_text = st.text_input(
-                "New finding",
-                value=st.session_state.new_find_text,
-                key="new_find_text_input",
-                placeholder="e.g., Rash",
+                "New finding", value=st.session_state.new_find_text,
+                key="new_find_text_input", placeholder="e.g., Rash"
             )
             c_add, c_cancel = st.columns(2)
             if c_add.button("Add", key="btn_add_find"):
-                db_dummy.add_common_finding(st.session_state.new_find_text)
+                if st.session_state.new_find_text.strip():
+                    add_common_finding(st.session_state.new_find_text)
                 st.session_state.new_find_text = ""
                 st.session_state.show_add_find = False
                 st.rerun()
@@ -102,13 +125,13 @@ st.divider()
 # ---------- INVESTIGATIONS ----------
 st.subheader("Investigations Advised")
 
-COMMON_INVESTIGATIONS = db_dummy.get_common_investigations()
+COMMON_INVESTIGATIONS = fetch_common_investigations()
 inv_map = {}
 
 for j, test in enumerate(COMMON_INVESTIGATIONS):
     col_chk, col_note = st.columns([1.2, 3.8])
     k_chk, k_note = f"chk_inv_{sanitize_key(test)}_{j}", f"note_inv_{sanitize_key(test)}_{j}"
-    checked = col_chk.checkbox(test, value=(test in pref_inv_map), key=k_chk)
+    checked = col_chk.checkbox(test.replace("_", " ").title(), value=(test in pref_inv_map), key=k_chk)
     if checked:
         default_note = pref_inv_map.get(test, "")
         note = col_note.text_input(
@@ -125,7 +148,7 @@ inv_notes = st.text_area(
     height=100
 )
 
-# add investigation (toggle panel) — uses db_dummy wrappers
+# add investigation
 if "show_add_inv" not in st.session_state:
     st.session_state.show_add_inv = False
 if "new_inv_text" not in st.session_state:
@@ -140,14 +163,13 @@ with add_inv_row[1]:
     else:
         with st.container(border=True):
             st.session_state.new_inv_text = st.text_input(
-                "New investigation",
-                value=st.session_state.new_inv_text,
-                key="new_inv_text_input",
-                placeholder="e.g., Dengue NS1",
+                "New investigation", value=st.session_state.new_inv_text,
+                key="new_inv_text_input", placeholder="e.g., Dengue NS1"
             )
             c_add2, c_cancel2 = st.columns(2)
             if c_add2.button("Add", key="btn_add_inv"):
-                db_dummy.add_common_investigation(st.session_state.new_inv_text)
+                if st.session_state.new_inv_text.strip():
+                    add_common_investigation(st.session_state.new_inv_text)
                 st.session_state.new_inv_text = ""
                 st.session_state.show_add_inv = False
                 st.rerun()
@@ -170,24 +192,14 @@ with st.form("exam_save_form", clear_on_submit=False):
     submitted = st.form_submit_button("💾 Save Examination")
 
 if submitted:
-    today_str = get_today().isoformat()
-    # today_str = st.session_state.get("today_override", date.today()).isoformat()
-
-    hist = db_dummy.get_exams(pid) or []
-    base = next((r for r in hist if r.get("date") == today_str), {"date": today_str})
-
-    # Update ONLY the examination-related fields
-    base.update({
+    patch = {
+        "date": get_today().isoformat(),
         "findings": findings_map,
-        "findings_notes": findings_notes.strip(),
+        "findings_notes": (findings_notes or "").strip(),
         "investigations": inv_map,
-        "investigations_notes": inv_notes.strip(),
-        "results_text": results_txt.strip(),
-    })
-
-    db_dummy.add_exam(pid, base)  # date-keyed overwrite (but we merged above)
-
+        "investigations_notes": (inv_notes or "").strip(),
+        "results_text": (results_txt or "").strip(),
+    }
+    save_visit(pid, visit_id, patch)
     st.success("Examination saved.")
-    st.session_state["pid"] = pid
-    st.switch_page("pages/4_Medications.py")
-
+    goto_meds(pid)
