@@ -1,4 +1,3 @@
-# services/google_clients.py
 from googleapiclient.discovery import build
 from google.oauth2.service_account import Credentials
 
@@ -21,4 +20,3 @@ def get_drive_client():
 
 def get_docs_client():
     return build("docs", "v1", credentials=_get_creds(), cache_discovery=False)
-
