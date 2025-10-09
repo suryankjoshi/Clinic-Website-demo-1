@@ -4,7 +4,7 @@ import os, json
 from functools import lru_cache
 from datetime import date
 from typing import List, Dict
-from .google_docs_ops import copy_template, replace_tokens, export_pdf, delete_file, OUTPUT_DIR
+from .google_docs_ops import copy_template, replace_tokens, export_pdf, delete_file, OUTPUT_DIR, empty_trash
 import streamlit as st
 
 
@@ -79,7 +79,7 @@ def generate_prescription_pdf(
 ) -> str:
     new_name = f"Prescription - {patient.get('name','Unknown')} - {date.today().isoformat()}"
     # put the working copy in the Shared Drive folder if provided
-    doc_id = copy_template(TEMPLATE_ID, new_name, parent_folder_id=OUTPUT_FOLDER_ID)
+    doc_id = copy_template(TEMPLATE_ID, new_name)
 
     repl = {
         "VISIT_DATE": visit.get("date") or date.today().isoformat(),

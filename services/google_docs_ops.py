@@ -7,13 +7,17 @@ import streamlit as st
 TEMPLATE_ID = "1SI689grzX7DN0YzK9rjo4CPbjce0XlfIE3O7j7DXW44"
 
 
-def copy_template(template_id: str, new_name: str, parent_folder_id: str | None = None) -> str:
+# change signature + body to not expect parent_folder_id
+def copy_template(template_id: str, new_name: str) -> str:
     drive = get_drive_client()
     body = {"name": new_name}
-    if parent_folder_id:
-        body["parents"] = [parent_folder_id]
-    copied = drive.files().copy(fileId=template_id, body=body, supportsAllDrives=True).execute()
+    copied = drive.files().copy(
+        fileId=template_id,
+        body=body,
+        supportsAllDrives=True
+    ).execute()
     return copied["id"]
+
 
 def export_pdf(file_id: str) -> bytes:
     drive = get_drive_client()
