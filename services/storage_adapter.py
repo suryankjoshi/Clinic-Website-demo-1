@@ -26,17 +26,35 @@ def _public_url(path: str) -> str:
 
 # ---------- PRESCRIPTION ----------
 
+# services/storage_adapter.py (update upload_prescription_pdf)
+import uuid
+from datetime import timedelta
+
 def upload_prescription_pdf(patient_name: str, visit_ddmmyyyy: str, pdf_bytes: bytes) -> Dict[str, str]:
-    """
-    Uploads to:
-      patients/{Patient_Name}/visits/{DDMMYYYY}/prescription/{Patient_Name_DDMMYYYY}.pdf
-    """
-    path = _prescription_path(patient_name, visit_ddmmyyyy)
+    object_name = f"{_safe_name(patient_name)}_{visit_ddmmyyyy}.pdf"
+    path = f"patients/{_safe_name(patient_name)}/visits/{visit_ddmmyyyy}/prescription/{object_name}"
     blob = _bucket.blob(path)
+
+    token = str(uuid.uuid4())  # <-- add Firebase console download token
+    blob.metadata = {"firebaseStorageDownloadTokens": token}
     blob.upload_from_string(pdf_bytes, content_type="application/pdf")
-    public_url = _public_url(path)
+
+    # Console-style download URL (works with token)
+    # NOTE: still uses firebasestorage.googleapis.com, even if your bucket ends with .app
+    firebase_download_url = (
+        "https://firebasestorage.googleapis.com/v0/b/"
+        f"{_bucket.name}/o/{path.replace('/', '%2F')}?alt=media&token={token}"
+    )
+
+    # Also return a V4 signed URL (no token needed; good for 7 days)
     signed_url = blob.generate_signed_url(version="v4", expiration=timedelta(days=7), method="GET")
-    return {"path": path, "public_url": public_url, "signed_url": signed_url, "filename": path.split("/")[-1]}
+
+    return {
+        "path": path,
+        "filename": object_name,
+        "console_download_url": firebase_download_url,  # use this in Firebase UI
+        "signed_url": signed_url,                      # use this in app
+    }
 
 def get_prescription_url(patient_name: str, visit_ddmmyyyy: str, prefer: str = "public") -> Optional[Dict[str, str]]:
     path = _prescription_path(patient_name, visit_ddmmyyyy)
