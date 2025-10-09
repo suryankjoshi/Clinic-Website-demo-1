@@ -11,6 +11,14 @@ def copy_template(template_id: str, new_name: str) -> str:
     drive = get_drive_client()
     body = {"name": new_name}
     try:
+        # Preflight: verify access & where the file lives
+        info = drive.files().get(
+            fileId=template_id,
+            fields="id,name,owners(emailAddress),permissions(emailAddress,role),driveId,parents",
+            supportsAllDrives=True,
+        ).execute()
+        # st.write(info)  # uncomment if you want to see it
+
         copied = drive.files().copy(
             fileId=template_id,
             body=body,
@@ -18,10 +26,8 @@ def copy_template(template_id: str, new_name: str) -> str:
         ).execute()
         return copied["id"]
     except HttpError as e:
-        # Helpful diagnostics
-        msg = getattr(e, "content", b"").decode("utf-8", errors="ignore")
-        import streamlit as st
-        st.error(f"Drive copy failed. Check template sharing & ID. Details: {e.status_code} {msg}")
+        details = getattr(e, "content", b"").decode("utf-8", errors="ignore")
+        st.error(f"Drive copy failed. Check template ID/sharing/Shared Drive membership.\n{e.status_code} {details}")
         raise
 
 
