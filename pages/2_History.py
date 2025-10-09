@@ -7,6 +7,10 @@ import streamlit as st
 from services.date_utils import get_today, TEST_MODE
 from services.firebase_init import init_firebase
 from services.storage_adapter import get_prescription_url  # patients/{Name}/visits/{DDMMYYYY}/prescription/...
+import io
+import fitz  # PyMuPDF
+# ...
+
 
 # ---------- CONFIG ----------
 NEXT_PAGE_SYMPTOMS = "pages/2_Symptoms.py"
@@ -16,7 +20,7 @@ IFRAME_HEIGHT_PX = 560  # two previews per row
 st.set_page_config(page_title="History", layout="wide")
 st.title("History")
 
-_db, _ = init_firebase()
+_db, _bucket = init_firebase()   # was: _db, _ = init_firebase()
 
 
 def _pid() -> str | None:
@@ -60,17 +64,21 @@ def _ddmmyyyy_from_iso(s: str | None) -> str | None:
         return raw if raw.isdigit() and len(raw) == 8 else None
 
 
-def _render_pdf_url_inline(url: str, height: int | None = None):
-    h = height or IFRAME_HEIGHT_PX
-    st.markdown(
-        f"""
-        <iframe
-            src="{url}#toolbar=1&navpanes=1&scrollbar=1"
-            width="100%" height="{h}px" style="border:none;"
-        ></iframe>
-        """,
-        unsafe_allow_html=True,
-    )
+def _render_pdf_from_storage(path: str):
+    """Download PDF bytes from GCS and render pages as images (iPad-safe)."""
+    try:
+        blob = _bucket.blob(path)
+        pdf_bytes = blob.download_as_bytes()
+        imgs = []
+        with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+            for page in doc:
+                pix = page.get_pixmap(dpi=144)
+                imgs.append(io.BytesIO(pix.tobytes("png")))
+        for i, img in enumerate(imgs, 1):
+            st.image(img, caption=f"Page {i}", use_column_width=True)
+    except Exception as e:
+        st.warning(f"Preview failed: {e}")
+
 
 
 def _pairwise(lst, n=2):
@@ -170,5 +178,5 @@ for row_idx, pair in enumerate(_pairwise(hist_sorted, 2), start=1):
                 st.warning("No prescription PDF found in cloud storage for this visit.")
                 continue
 
-            _render_pdf_url_inline(res.get("preferred") or res.get("public_url") or res.get("signed_url"))
-    st.divider()
+# was: _render_pdf_url_inline(res.get(...))
+_render_pdf_from_storage(res.get("path") or "")
