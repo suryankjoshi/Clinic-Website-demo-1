@@ -1,5 +1,4 @@
 # services/firebase_init.py
-import json
 import streamlit as st
 import firebase_admin
 from firebase_admin import credentials, firestore, storage
@@ -13,8 +12,7 @@ def init_firebase():
         return _db, _bucket
 
     if not firebase_admin._apps:
-        # Read everything from Streamlit Secrets
-        sa = json.loads(st.secrets["FIREBASE_SERVICE_ACCOUNT_JSON"])
+        sa = dict(st.secrets["firebase_service_account"])  # read TOML table directly
         cred = credentials.Certificate(sa)
         firebase_admin.initialize_app(cred, {
             "projectId": st.secrets["FIREBASE_PROJECT_ID"],
