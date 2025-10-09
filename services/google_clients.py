@@ -1,6 +1,4 @@
 # services/google_clients.py
-import json
-import streamlit as st
 from googleapiclient.discovery import build
 from google.oauth2.service_account import Credentials
 
@@ -10,7 +8,7 @@ SCOPES = [
 ]
 
 def _get_creds():
-    # read the same service account you already put in Secrets
+    import streamlit as st, json
     if "firebase_service_account" in st.secrets:
         sa = dict(st.secrets["firebase_service_account"])
     else:
@@ -23,3 +21,4 @@ def get_drive_client():
 
 def get_docs_client():
     return build("docs", "v1", credentials=_get_creds(), cache_discovery=False)
+
