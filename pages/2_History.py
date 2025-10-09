@@ -75,7 +75,7 @@ def _render_pdf_from_storage(path: str):
                 pix = page.get_pixmap(dpi=144)
                 imgs.append(io.BytesIO(pix.tobytes("png")))
         for i, img in enumerate(imgs, 1):
-            st.image(img, caption=f"Page {i}", use_column_width=True)
+            st.image(img, caption=f"Page {i}", use_container_width=True)
     except Exception as e:
         st.warning(f"Preview failed: {e}")
 

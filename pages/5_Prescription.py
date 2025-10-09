@@ -58,7 +58,7 @@ def render_pdf_from_storage(path: str):
             imgs.append(io.BytesIO(pix.tobytes("png")))
 
     for i, img in enumerate(imgs, 1):
-        st.image(img, caption=f"Page {i}", use_column_width=True)
+        st.image(img, caption=f"Page {i}", use_container_width=True)
 
     st.download_button("Download PDF", data=pdf_bytes,
                        file_name=path.split("/")[-1], mime="application/pdf")
