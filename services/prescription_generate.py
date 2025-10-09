@@ -78,7 +78,8 @@ def generate_prescription_pdf(
     keep_google_copy: bool = False,
 ) -> str:
     new_name = f"Prescription - {patient.get('name','Unknown')} - {date.today().isoformat()}"
-    doc_id = copy_template(TEMPLATE_ID, new_name)
+    # put the working copy in the Shared Drive folder if provided
+    doc_id = copy_template(TEMPLATE_ID, new_name, parent_folder_id=OUTPUT_FOLDER_ID)
 
     repl = {
         "VISIT_DATE": visit.get("date") or date.today().isoformat(),
@@ -106,7 +107,10 @@ def generate_prescription_pdf(
     pdf_path = export_pdf(doc_id, out_path)
 
     if not keep_google_copy:
-        try: delete_file(doc_id)
-        except Exception: pass
+        try:
+            delete_file(doc_id)   # moves to trash
+            empty_trash()         # permanently clears trash to avoid quota buildup
+        except Exception:
+            pass
 
     return pdf_path
