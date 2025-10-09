@@ -70,29 +70,15 @@ def find_existing_by_name_dob(name_lc: str, dob: str | None):
         return d
     return None
 
-def search_index_by_name(q: str, limit=10) -> list[dict]:
-    """
-    Prefix search on name_lc using order_by + start_at/end_at.
-    (Original 'substring anywhere' isn't supported by Firestore; this is the closest without extra indexes.)
-    """
-    q = slug_name(q)
-    if not q:
-        return []
-    # Requires a single-field index on name_lc (Firestore builds it automatically on first query).
-    docs = (
-        db.collection("patients")
-        .order_by("name_lc")
-        .start_at({u"name_lc": q})
-        .end_at({u"name_lc": q + u"\uf8ff"})
-        .limit(limit)
-        .stream()
-    )
-    out = []
-    for d in docs:
-        data = d.to_dict() or {}
-        data["patient_id"] = d.id
-        out.append(data)
-    return out
+def search_index_by_name(q: str, limit: int = 10):
+    col = db.collection("patients")
+    q_norm = (q or "").strip().lower()
+    docs = (col.where("name_lower", "==", q_norm)
+               .order_by("created_at", direction="DESCENDING")
+               .limit(limit)
+               .stream())
+    return [d.to_dict() | {"_id": d.id} for d in docs]
+
 
 # ====== Navigation (unchanged) ======
 def goto_symptoms(pid: str):
