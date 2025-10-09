@@ -1,23 +1,26 @@
 # services/firebase_init.py
+import json
+import streamlit as st
 import firebase_admin
 from firebase_admin import credentials, firestore, storage
 
-# 🔑 Path to your service account key file
-KEY_PATH = r"C:\Users\surya\Desktop\Clinic_Website_1\firebase_key.json"
-
-# 🔑 Your Firebase Storage bucket name (from Firebase Console → Storage)
-FIREBASE_STORAGE_BUCKET = "opd-website-5fbf2.firebasestorage.app" # change this
+_db = None
+_bucket = None
 
 def init_firebase():
-    """
-    Initialize Firebase once and return Firestore + Storage clients.
-    Safe for Streamlit reloads.
-    """
-    # Only initialize once (avoid Streamlit rerun warnings)
+    global _db, _bucket
+    if _db and _bucket:
+        return _db, _bucket
+
     if not firebase_admin._apps:
-        cred = credentials.Certificate(KEY_PATH)
-        firebase_admin.initialize_app(cred, {"storageBucket": FIREBASE_STORAGE_BUCKET})
-    
-    db = firestore.client()
-    bucket = storage.bucket()
-    return db, bucket
+        # Read everything from Streamlit Secrets
+        sa = json.loads(st.secrets["FIREBASE_SERVICE_ACCOUNT_JSON"])
+        cred = credentials.Certificate(sa)
+        firebase_admin.initialize_app(cred, {
+            "projectId": st.secrets["FIREBASE_PROJECT_ID"],
+            "storageBucket": st.secrets["FIREBASE_STORAGE_BUCKET"],
+        })
+
+    _db = firestore.client()
+    _bucket = storage.bucket()
+    return _db, _bucket
