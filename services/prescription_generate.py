@@ -5,6 +5,7 @@ from functools import lru_cache
 from datetime import date
 from typing import List, Dict
 from .google_docs_ops import copy_template, replace_tokens, export_pdf, delete_file, OUTPUT_DIR
+import streamlit as st
 
 
 MED_FS_COLLECTION = os.getenv("MED_FS_COLLECTION", "common_meds")
