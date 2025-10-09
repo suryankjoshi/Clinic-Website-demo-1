@@ -9,7 +9,7 @@ from services.firebase_init import init_firebase
 
 
 # ====== FIREBASE ======
-db, _bucket = init_firebase()
+_db, _bucket = init_firebase()
 
 # ====== UTIL ======
 def slug_name(name: str) -> str:
@@ -46,10 +46,10 @@ def today_date():
 def write_patient_doc(doc: dict):
     """Create/update patient in Firestore. Doc ID = doc['patient_id'] (uuid) to preserve your flow."""
     pid = doc["patient_id"]
-    db.collection("patients").document(pid).set(doc, merge=True)
+    _db.collection("patients").document(pid).set(doc, merge=True)
 
 def read_patient_doc(pid: str) -> dict | None:
-    snap = db.collection("patients").document(pid).get()
+    snap = _db.collection("patients").document(pid).get()
     if not snap.exists:
         return None
     data = snap.to_dict() or {}
@@ -61,7 +61,7 @@ def find_existing_by_name_dob(name_lc: str, dob: str | None):
     if dob is None:
         return None
     q = (
-        db.collection("patients")
+        _db.collection("patients")
         .where("name_lc", "==", name_lc)
         .where("dob", "==", dob)
         .limit(1)
@@ -73,14 +73,31 @@ def find_existing_by_name_dob(name_lc: str, dob: str | None):
         return d
     return None
 
+# --- Search helpers ---
+def _norm(s: str) -> str:
+    return (s or "").strip().lower()
+
 def search_index_by_name(q: str, limit: int = 10):
-    col = db.collection("patients")
-    q_norm = (q or "").strip().lower()
-    docs = (col.where("name_lower", "==", q_norm)
-               .order_by("created_at", direction="DESCENDING")
-               .limit(limit)
-               .stream())
-    return [d.to_dict() | {"_id": d.id} for d in docs]
+    qn = _norm(q)
+    if not qn:
+        return []
+    try:
+        # Preferred: search on precomputed lowercase field
+        ref = _db.collection("patients")\
+                 .order_by("name_lc")\
+                 .start_at([qn])\
+                 .end_at([qn + u"\uf8ff"])\
+                 .limit(limit)
+        docs = list(ref.stream())
+    except Exception:
+        # Fallback: use 'name' if 'name_lc' not present (case-sensitive, best-effort)
+        ref = _db.collection("patients")\
+                 .order_by("name")\
+                 .start_at([q])\
+                 .end_at([q + u"\uf8ff"])\
+                 .limit(limit)
+        docs = list(ref.stream())
+    return [{"id": d.id, **(d.to_dict() or {})} for d in docs]
 
 
 # ====== Navigation (unchanged) ======
@@ -206,7 +223,8 @@ if st.session_state.get("dup_pending"):
 # ====== Right: Search Existing (now Firestore-backed) ======
 with right:
     st.subheader("Search Existing")
-    q = st.text_input("Search by name…", key="search_q", label_visibility="collapsed", placeholder="Search by name…")
+    q = st.text_input("Search patient by name", "", placeholder="Type name...")
+    hits = search_index_by_name(q, limit=10) if q else []
     if not q:
         st.caption("Start typing a name.")
     hits = search_index_by_name(q, limit=10) if q else []
