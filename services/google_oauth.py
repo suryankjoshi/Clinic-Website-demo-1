@@ -67,11 +67,14 @@ def _save_creds_to_firestore(creds: Credentials):
     db, _ = init_firebase()
     db.collection(COLLECTION).document(DOC_ID).set(_creds_to_dict(creds), merge=True)
 
-def begin_oauth_flow_url(state: str) -> str:
+def get_auth_url(state: str) -> str:
     flow = Flow.from_client_config(_client_config(), scopes=SCOPES,
                                    redirect_uri=st.secrets["GOOGLE_OAUTH_REDIRECT_URI"])
     auth_url, _ = flow.authorization_url(
-        access_type="offline", include_granted_scopes="true", prompt="consent", state=state
+        access_type="offline",
+        include_granted_scopes="true",
+        prompt="consent select_account",  # <- add select_account to choose account
+        state=state,
     )
     return auth_url
 
