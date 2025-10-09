@@ -4,8 +4,8 @@ import os, json, uuid, datetime
 from datetime import date, timedelta
 from services.date_utils import get_today, TEST_MODE
 from services.firebase_init import init_firebase
-from services.google_login_once import ensure_google_oauth_once
-ensure_google_oauth_once("Authorize Google (one-time)")
+# from services.google_login_once import ensure_google_oauth_once
+# ensure_google_oauth_once("Authorize Google (one-time)")
 
 
 # ====== FIREBASE ======
