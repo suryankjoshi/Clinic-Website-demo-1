@@ -83,7 +83,7 @@ def _render_pdf_from_storage(path: str):
 
 def _pairwise(lst, n=2):
     for i in range(0, len(lst), n):
-        yield lst[i : i + n]
+        yield lst[i:i+n]
 
 
 # ========== LOAD PATIENT ==========
@@ -161,22 +161,25 @@ if st.button("New Visit", type="primary"):
 st.divider()
 
 # ========== CLOUD PDF PREVIEWS FOR ALL VISITS (2 per row) ==========
-for row_idx, pair in enumerate(_pairwise(hist_sorted, 2), start=1):
-    cols = st.columns(2, gap="medium")
-    for col, visit in zip(cols, pair):
-        with col:
-            vdate_iso = visit.get("date")
-            ddmmyyyy = _ddmmyyyy_from_iso(vdate_iso)
-            st.markdown(f"**Visit:** {vdate_iso or '—'}")
+left, _right = st.columns([1, 1])  # render previews only in left half
+with left:
+    for row_idx, pair in enumerate(_pairwise(hist_sorted, 2), start=1):
+        c1, c2 = st.columns(2, gap="small")  # two cards per row
+        for col, visit in zip((c1, c2), pair):
+            with col:
+                vdate_iso = visit.get("date")
+                ddmmyyyy = _ddmmyyyy_from_iso(vdate_iso)
+                st.markdown(f"**Visit:** {vdate_iso or '—'}")
 
-            if not ddmmyyyy:
-                st.warning("Invalid visit date; cannot locate cloud PDF.")
-                continue
+                if not ddmmyyyy:
+                    st.warning("Invalid visit date; cannot locate cloud PDF.")
+                    continue
 
-            res = get_prescription_url(pname, ddmmyyyy, prefer="signed")
-            if not res:
-                st.warning("No prescription PDF found in cloud storage for this visit.")
-                continue
+                res = get_prescription_url(pname, ddmmyyyy, prefer="signed")
+                if not res:
+                    st.warning("No prescription PDF found in cloud storage for this visit.")
+                    continue
 
-# was: _render_pdf_url_inline(res.get(...))
-_render_pdf_from_storage(res.get("path") or "")
+                # image-based preview from Storage (iPad-safe)
+                _render_pdf_from_storage(res.get("path") or "")
+        st.divider()
