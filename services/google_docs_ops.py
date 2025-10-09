@@ -6,14 +6,24 @@ from .google_clients import get_drive_client, get_docs_client
 TEMPLATE_ID = "1SI689grzX7DN0YzK9rjo4CPbjce0XlfIE3O7j7DXW44"
 OUTPUT_DIR = "out"
 
-def copy_template(template_id: str, new_name: str, folder_id: Optional[str] = None) -> str:
+
+def copy_template(template_id: str, new_name: str) -> str:
     drive = get_drive_client()
-    drive.files().get(fileId=template_id, fields="id,mimeType", supportsAllDrives=True).execute()
     body = {"name": new_name}
-    if folder_id:
-        body["parents"] = [folder_id]
-    copied = drive.files().copy(fileId=template_id, body=body, supportsAllDrives=True).execute()
-    return copied["id"]
+    try:
+        copied = drive.files().copy(
+            fileId=template_id,
+            body=body,
+            supportsAllDrives=True
+        ).execute()
+        return copied["id"]
+    except HttpError as e:
+        # Helpful diagnostics
+        msg = getattr(e, "content", b"").decode("utf-8", errors="ignore")
+        import streamlit as st
+        st.error(f"Drive copy failed. Check template sharing & ID. Details: {e.status_code} {msg}")
+        raise
+
 
 def replace_tokens(doc_id: str, replacements: Dict[str, str]) -> None:
     docs = get_docs_client()
