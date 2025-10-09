@@ -11,10 +11,13 @@ from google_auth_oauthlib.flow import Flow
 from services.firebase_init import init_firebase
 
 SCOPES = [
-    "https://www.googleapis.com/auth/drive",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/userinfo.profile",
     "https://www.googleapis.com/auth/documents",
-    "openid", "email", "profile",
+    "https://www.googleapis.com/auth/drive",
+    "openid",
 ]
+
 
 COLLECTION = "service_tokens"
 DOC_ID = "google_oauth"   # one doc to hold the refresh token
