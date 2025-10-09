@@ -2,52 +2,33 @@
 from typing import Optional, Dict, List
 from googleapiclient.errors import HttpError
 from .google_clients import get_drive_client, get_docs_client
+import streamlit as st
 
 TEMPLATE_ID = "1SI689grzX7DN0YzK9rjo4CPbjce0XlfIE3O7j7DXW44"
-OUTPUT_DIR = "out"
 
 
-def copy_template(template_id: str, new_name: str) -> str:
+def copy_template(template_id: str, new_name: str, parent_folder_id: str | None = None) -> str:
     drive = get_drive_client()
     body = {"name": new_name}
-    try:
-        # Preflight: verify access & where the file lives
-        info = drive.files().get(
-            fileId=template_id,
-            fields="id,name,owners(emailAddress),permissions(emailAddress,role),driveId,parents",
-            supportsAllDrives=True,
-        ).execute()
-        # st.write(info)  # uncomment if you want to see it
+    if parent_folder_id:
+        body["parents"] = [parent_folder_id]
+    copied = drive.files().copy(fileId=template_id, body=body, supportsAllDrives=True).execute()
+    return copied["id"]
 
-        copied = drive.files().copy(
-            fileId=template_id,
-            body=body,
-            supportsAllDrives=True
-        ).execute()
-        return copied["id"]
-    except HttpError as e:
-        details = getattr(e, "content", b"").decode("utf-8", errors="ignore")
-        st.error(f"Drive copy failed. Check template ID/sharing/Shared Drive membership.\n{e.status_code} {details}")
-        raise
-
-
-def replace_tokens(doc_id: str, replacements: Dict[str, str]) -> None:
-    docs = get_docs_client()
-    requests = [{
-        "replaceAllText": {
-            "containsText": {"text": f"{{{{{k}}}}}", "matchCase": True},
-            "replaceText": (v or "")
-        }
-    } for k, v in replacements.items()]
-    docs.documents().batchUpdate(documentId=doc_id, body={"requests": requests}).execute()
-
-def export_pdf(doc_id: str, out_path: str) -> str:
+def export_pdf(file_id: str) -> bytes:
     drive = get_drive_client()
-    data = drive.files().export(fileId=doc_id, mimeType="application/pdf").execute()
-    with open(out_path, "wb") as f:
-        f.write(data)
-    return out_path
+    resp = drive.files().export_media(fileId=file_id, mimeType="application/pdf").execute()
+    return resp
 
-def delete_file(file_id: str) -> None:
+def delete_file(file_id: str):
     drive = get_drive_client()
     drive.files().delete(fileId=file_id, supportsAllDrives=True).execute()
+
+def empty_trash():
+    """Permanently empties the service account's trash."""
+    drive = get_drive_client()
+    try:
+        drive.files().emptyTrash().execute()
+    except HttpError:
+        # Ignore if not supported / no trash
+        pass
