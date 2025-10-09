@@ -1,7 +1,7 @@
 # services/google_oauth.py
-import time, json, secrets as pysecrets
+from __future__ import annotations
+import time
 from typing import Optional
-from urllib.parse import urlencode
 
 import streamlit as st
 from google.oauth2.credentials import Credentials
@@ -17,7 +17,7 @@ SCOPES = [
 ]
 
 COLLECTION = "service_tokens"
-DOC_ID = "google_oauth"   # single doc to hold refresh token
+DOC_ID = "google_oauth"   # one doc to hold the refresh token
 
 def _client_config():
     return {
@@ -67,30 +67,33 @@ def _save_creds_to_firestore(creds: Credentials):
     db, _ = init_firebase()
     db.collection(COLLECTION).document(DOC_ID).set(_creds_to_dict(creds), merge=True)
 
-def get_auth_url(state: str) -> str:
+# ---------- PUBLIC API ----------
+
+def begin_oauth_flow_url(state: str) -> str:
+    """Create the Google auth URL (redirect-based) with offline access."""
     flow = Flow.from_client_config(_client_config(), scopes=SCOPES,
                                    redirect_uri=st.secrets["GOOGLE_OAUTH_REDIRECT_URI"])
     auth_url, _ = flow.authorization_url(
         access_type="offline",
         include_granted_scopes="true",
-        prompt="consent select_account",  # <- add select_account to choose account
+        prompt="consent select_account",  # force refresh_token + allow switching account
         state=state,
     )
     return auth_url
 
 def exchange_code_save_creds(code: str) -> Credentials:
+    """Exchange ?code=... for tokens and persist refresh_token in Firestore."""
     flow = Flow.from_client_config(_client_config(), scopes=SCOPES,
                                    redirect_uri=st.secrets["GOOGLE_OAUTH_REDIRECT_URI"])
     flow.fetch_token(code=code)
     creds = flow.credentials
-    # must have refresh_token for persistence
     if not creds.refresh_token:
-        raise RuntimeError("No refresh_token returned. In Google Cloud Console, reset consent or use 'prompt=consent'.")
+        raise RuntimeError("No refresh_token returned; consent must include 'offline' and 'prompt=consent'.")
     _save_creds_to_firestore(creds)
     return creds
 
 def get_persistent_creds() -> Optional[Credentials]:
-    """Load from Firestore and auto-refresh if needed."""
+    """Load creds from Firestore and auto-refresh if needed."""
     creds = _load_creds_from_firestore()
     if not creds:
         return None
