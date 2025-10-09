@@ -15,7 +15,7 @@ from services.firebase_init import init_firebase
 st.set_page_config(page_title="Prescription", layout="wide")
 st.title("Prescription")
 
-_db, _ = init_firebase()
+_db, _bucket = init_firebase()
 
 def _fmt_age(p) -> str:
     a = p.get("age") or {}
@@ -44,18 +44,12 @@ def _kv_list_from_parent_children(symptoms: dict[str, list[str]] | None):
         out.append({"label": parent.replace("_"," ").title(), "value": child_txt})
     return out
 
-def render_pdf_inline(pdf_path: Path, height: int = 820):
-    with open(pdf_path, "rb") as f:
-        b64 = base64.b64encode(f.read()).decode("utf-8")
-    st.markdown(
-        f"""
-        <iframe
-            src="data:application/pdf;base64,{b64}#toolbar=1&navpanes=1&scrollbar=1"
-            width="100%" height="{height}px" style="border:none;"
-        ></iframe>
-        """,
-        unsafe_allow_html=True,
-    )
+def render_pdf_from_storage(path: str, height: int = 700):
+    blob = _bucket.blob(path)
+    pdf_bytes = blob.download_as_bytes()
+    b64 = base64.b64encode(pdf_bytes).decode()
+    st.markdown(f'<iframe src="data:application/pdf;base64,{b64}#toolbar=1" width="100%" height="{height}px" style="border:none;"></iframe>', unsafe_allow_html=True)
+    st.download_button("Download PDF", data=pdf_bytes, file_name=path.split("/")[-1], mime="application/pdf")
 
 def get_pid() -> str | None:
     return st.session_state.get("pid") or st.query_params.get("pid")
@@ -154,15 +148,18 @@ pdf_path = Path(pdf_path_str)
 
 st.subheader("Preview")
 if pdf_path.exists() and pdf_path.stat().st_size > 0:
-    render_pdf_inline(pdf_path, height=820)
-    st.success(f"SAVED PDF → {pdf_path}")
-
+    # read local PDF
     with open(pdf_path, "rb") as f:
         pdf_bytes = f.read()
 
+    # upload to Firebase Storage (patients/{name}/visits/{DDMMYYYY}/prescription/{name_DDMMYYYY}.pdf)
     patient_name = patient.get("name") or "patient"
     up = upload_prescription_pdf(patient_name, visit_id, pdf_bytes)
 
-    st.info(f"UPLOADED TO → {up['path']}")
+    st.success(f"UPLOADED TO → {up['path']}")
+
+    # render from cloud (base64 iframe + download button)
+    render_pdf_from_storage(up["path"])
 else:
     st.warning("PDF not created. Re-run after confirming Google OAuth, template ID, and token permissions.")
+
