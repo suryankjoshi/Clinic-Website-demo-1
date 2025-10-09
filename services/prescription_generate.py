@@ -4,10 +4,11 @@ import os, json
 from functools import lru_cache
 from datetime import date
 from typing import List, Dict
-from .google_docs_ops import copy_template, replace_tokens, export_pdf, delete_file, TEMPLATE_ID, OUTPUT_DIR
+from .google_docs_ops import copy_template, replace_tokens, export_pdf, delete_file, OUTPUT_DIR
 
 
 MED_FS_COLLECTION = os.getenv("MED_FS_COLLECTION", "common_meds")
+TEMPLATE_ID = st.secrets["GOOGLE_DOCS_TEMPLATE_ID"]
 
 @lru_cache(maxsize=1)
 def _key_to_label() -> dict:
